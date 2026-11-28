@@ -33,9 +33,10 @@ At the end of this lesson we will be able to control our camera and view our pyr
         - 4.3.4. [Why $i \neq j \neq k$?](#434-why-i-neq-j-neq-k)
         - 4.3.5. [Summary](#435-summary)
     - 4.4. [Quaternion Magnitude](#44-quaternion-magnitude)
-    - 4.5. [Unit Quaternions and Normalization](#45-unit-quaternions-and-normalization)
-    - 4.6. [Quaternion Conjugate](#46-quaternion-conjugate)
-    - 4.7. [Quaternion Inverse](#47-quaternion-inverse)
+    - 4.5. [Unit Quaternions](#45-unit-quaternions)
+    - 4.6. [Quaternion Normalization](#46-quaternion-normalization)
+    - 4.7. [Quaternion Conjugate](#47-quaternion-conjugate)
+    - 4.8. [Quaternion Inverse](#48-quaternion-inverse)
 5. [Quaternions in Our Camera](#5-quaternions-in-our-camera)
     - 5.1. [Axis-Angle Representation](#51-axis-angle-representation)
     - 5.2. [Representing a 3D Vector as a Quaternion](#52-representing-a-3d-vector-as-a-quaternion)
@@ -2296,6 +2297,8 @@ $$
 
 These rules define how the quaternion imaginary units interact.
 
+In the following few sections, we will learn another basic quaternion math principles that we need to know in order to integrate them into our camera.
+
 
 ## 4.4. Quaternion Magnitude
 
@@ -2348,6 +2351,138 @@ $$
 $$
 
 Such quaternions are called unit quaternions.
+
+
+## 4.5. Unit Quaternions
+
+Remember that when working with ordinary vectors, we have a concept called a unit vector. A unit vector is simply a vector whose magnitude is equal to one.
+
+The exact same concept applies to quaternions.
+
+A unit quaternion is a quaternion whose magnitude is equal to one:
+
+$$
+\boxed{|q|=1}
+$$
+
+Since we already know how to calculate the magnitude of a quaternion:
+
+$$
+|q|=\sqrt{w^2+x^2+y^2+z^2}
+$$
+
+we can say that for every unit quaternion, the following condition must be satisfied:
+
+$$
+\boxed{w^2+x^2+y^2+z^2=1}
+$$
+
+When working with camera rotations, we always have to keep the magnitude of the rotation quaternion equal to 1. Why is it the case, will be covered later, just know that now.
+
+
+## 4.6. Quaternion Normalization
+
+Now that we know what a unit quaternion is, the next question is: how can we convert an ordinary quaternion into a unit quaternion? This process is called quaternion normalization.
+
+Remember that when working with ordinary vectors, we can normalize a vector by dividing each of its components by its magnitude. The exact same concept applies to quaternions.
+
+Normalization Formula
+
+Given a quaternion:
+
+$$
+q=w+xi+yj+zk
+$$
+
+We can normalize it by dividing each of its components by its magnitude:
+
+$$
+\boxed{\hat{q}=\frac{q}{|q|}}
+$$
+
+Where $\hat{q}$ represents the normalized quaternion.
+
+If we expand this formula, we get:
+
+$$
+\hat{q}=
+\frac{w}{|q|}
++\frac{x}{|q|}i
++\frac{y}{|q|}j
++\frac{z}{|q|}k
+$$
+
+Since we already know how to calculate the magnitude of a quaternion, we can write the complete formula as:
+
+$$
+\boxed{
+\hat{q}=
+\frac{w+xi+yj+zk}
+{\sqrt{w^2+x^2+y^2+z^2}}
+}
+$$
+
+Example
+
+Suppose we have the following quaternion:
+
+$$
+q=2+2i+2j+2k
+$$
+
+First, we calculate its magnitude:
+
+$$
+|q|=\sqrt{2^2+2^2+2^2+2^2}
+$$
+
+$$
+|q|=\sqrt{16}=4
+$$
+
+Next, we divide each component by the calculated magnitude:
+
+$$
+\hat{q}=
+\frac{2}{4}
++\frac{2}{4}i
++\frac{2}{4}j
++\frac{2}{4}k
+$$
+
+Therefore, our normalized quaternion is:
+
+$$
+\boxed{\hat{q}=0.5+0.5i+0.5j+0.5k}
+$$
+
+We can verify that the resulting quaternion is indeed a unit quaternion by calculating its magnitude:
+
+$$
+|\hat{q}|=\sqrt{0.5^2+0.5^2+0.5^2+0.5^2}
+$$
+
+$$
+|\hat{q}|=\sqrt{1}=1
+$$
+
+As we can see, the magnitude of our quaternion is now equal to one.
+
+Why Does Normalization Work?
+
+When we divide a nonzero quaternion by its magnitude, the magnitude of the resulting quaternion becomes:
+
+$$
+|\hat{q}|=
+\left|\frac{q}{|q|}\right|
+=\frac{|q|}{|q|}
+=1
+$$
+
+Therefore, regardless of the original magnitude, normalization always produces a unit quaternion, provided that the original quaternion is not a zero quaternion.
+
+One thing to keep in mind is that a zero quaternion cannot be normalized because its magnitude is zero, and division by zero is undefined.
+
 
 
 # 5. Quaternions in Our Camera
