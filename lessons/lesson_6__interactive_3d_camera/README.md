@@ -2484,6 +2484,350 @@ Therefore, regardless of the original magnitude, normalization always produces a
 One thing to keep in mind is that a zero quaternion cannot be normalized because its magnitude is zero, and division by zero is undefined.
 
 
+## 4.7. Quaternion Conjugate
+
+Another important concept when working with quaternions is the **quaternion conjugate**.
+
+The conjugate of a quaternion is obtained by keeping its real part unchanged and reversing the signs of its imaginary components.
+
+Given a quaternion:
+
+$$
+q=w+xi+yj+zk
+$$
+
+Its conjugate is defined as:
+
+$$
+\boxed{q^*=w-xi-yj-zk}
+$$
+
+In component representation, we can write this as:
+
+$$
+q=(w,x,y,z)
+$$
+
+$$
+q^*=(w,-x,-y,-z)
+$$
+
+As we can see, calculating the conjugate of a quaternion is a relatively simple operation. We simply negate the $x$, $y$, and $z$ components while leaving the $w$ component unchanged.
+
+### 4.7.1. Example
+
+Suppose we have the following quaternion:
+
+$$
+q=2+3i-4j+5k
+$$
+
+To calculate its conjugate, we reverse the signs of its imaginary components:
+
+$$
+\boxed{q^*=2-3i+4j-5k}
+$$
+
+### 4.7.2. Properties of Quaternion Conjugates
+
+#### 1. Conjugation Preserves Magnitude
+
+The magnitude of a quaternion and the magnitude of its conjugate are always equal:
+
+$$
+\boxed{|q|=|q^*|}
+$$
+
+To understand why, remember how we calculate the magnitude of a quaternion:
+
+$$
+|q|=\sqrt{w^2+x^2+y^2+z^2}
+$$
+
+If we calculate the magnitude of its conjugate, we get:
+
+$$
+|q^*|=\sqrt{w^2+(-x)^2+(-y)^2+(-z)^2}
+$$
+
+Since squaring a negative number produces the same result as squaring its positive counterpart:
+
+$$
+|q^*|=\sqrt{w^2+x^2+y^2+z^2}=|q|
+$$
+
+Therefore, calculating the conjugate of a quaternion does not change its magnitude. This also means that the conjugate of a unit quaternion is always another unit quaternion.
+
+#### 2. Conjugating Twice Returns the Original Quaternion
+
+If we calculate the conjugate of a quaternion's conjugate, we get the original quaternion back:
+
+$$
+\boxed{(q^*)^*=q}
+$$
+
+This makes sense because reversing the signs of the imaginary components twice restores their original signs.
+
+#### 3. Multiplying a Quaternion by Its Conjugate
+
+One of the most important properties of quaternion conjugates is that multiplying a quaternion by its conjugate produces a purely real quaternion whose real part is equal to the squared magnitude of the original quaternion:
+
+$$
+\boxed{qq^*=q^*q=|q|^2}
+$$
+
+In other words:
+
+$$
+qq^*=w^2+x^2+y^2+z^2
+$$
+
+All imaginary components cancel out during the multiplication.
+
+Since we already know that the magnitude of a unit quaternion is equal to one, we can conclude that for every unit quaternion:
+
+$$
+\boxed{qq^*=q^*q=1}
+$$
+
+Remember that here, $1$ represents the real quaternion:
+
+$$
+1=1+0i+0j+0k
+$$
+
+This property will become particularly important when we introduce the quaternion inverse in the next section.
+
+
+### 4.7.3. Quaternion Conjugates in Camera Rotations
+
+When working with unit quaternions, the conjugate of a rotation quaternion represents the opposite rotation.
+
+For example, if a unit quaternion represents a rotation of 45 degrees around a particular axis, its conjugate represents a rotation of -45 degrees around that same axis.
+
+Quaternion conjugates are particularly useful when rotating vectors using quaternions and when calculating the inverse of a camera's orientation.
+
+Why and how this works will be explained in later sections. For now, simply remember that the conjugate of a quaternion is obtained by reversing the signs of its imaginary components while keeping its real part unchanged.
+
+
+## 4.8. Quaternion Inverse
+
+Another important concept when working with quaternions is the **quaternion inverse**.
+
+Before we introduce the quaternion inverse, remember that when working with ordinary real numbers, we have a concept called the multiplicative inverse.
+
+The multiplicative inverse of a nonzero number is a number that, when multiplied by the original number, produces one.
+
+For example, the multiplicative inverse of $5$ is $\frac{1}{5}$:
+
+$$
+5 \cdot \frac{1}{5}=1
+$$
+
+The exact same concept applies to quaternions.
+
+### 4.8.1. Definition of a Quaternion Inverse
+
+The inverse of a quaternion $q$ is denoted as $q^{-1}$.
+
+When we multiply a nonzero quaternion by its inverse, the result must be equal to one:
+
+$$
+\boxed{qq^{-1}=q^{-1}q=1}
+$$
+
+Remember that in this context, $1$ represents the identity quaternion:
+
+$$
+1=1+0i+0j+0k
+$$
+
+The identity quaternion is called the identity because multiplying any quaternion by it leaves the original quaternion unchanged:
+
+$$
+q \cdot 1=1 \cdot q=q
+$$
+
+### 4.8.2. Deriving the Quaternion Inverse Formula
+
+In the previous section, we learned that multiplying a quaternion by its conjugate produces a real number equal to the squared magnitude of the original quaternion:
+
+$$
+qq^*=|q|^2
+$$
+
+However, according to the definition of a multiplicative inverse, we want the result of our multiplication to be equal to one, not the squared magnitude.
+
+To achieve this, we can divide both sides of the equation by the squared magnitude:
+
+$$
+\frac{qq^*}{|q|^2}=\frac{|q|^2}{|q|^2}
+$$
+
+Since the squared magnitude is a real number, we can rewrite this equation as:
+
+$$
+q\left(\frac{q^*}{|q|^2}\right)=1
+$$
+
+Notice that this satisfies the definition of a multiplicative inverse:
+
+$$
+qq^{-1}=1
+$$
+
+Therefore, we can conclude that the inverse of a quaternion is equal to its conjugate divided by its squared magnitude:
+
+$$
+\boxed{q^{-1}=\frac{q^*}{|q|^2}}
+$$
+
+Given a quaternion:
+
+$$
+q=w+xi+yj+zk
+$$
+
+Its conjugate is:
+
+$$
+q^*=w-xi-yj-zk
+$$
+
+And its squared magnitude is:
+
+$$
+|q|^2=w^2+x^2+y^2+z^2
+$$
+
+Therefore, we can write the complete quaternion inverse formula as:
+
+$$
+\boxed{
+q^{-1}=
+\frac{w-xi-yj-zk}{w^2+x^2+y^2+z^2}
+}
+$$
+
+Keep in mind that a zero quaternion does not have an inverse because its magnitude is zero, and division by zero is undefined.
+
+### 4.8.3. Example
+
+Suppose we have the following quaternion:
+
+$$
+q=2+2i+2j+2k
+$$
+
+First, we calculate its conjugate:
+
+$$
+q^*=2-2i-2j-2k
+$$
+
+Next, we calculate its squared magnitude:
+
+$$
+|q|^2=2^2+2^2+2^2+2^2
+$$
+
+$$
+|q|^2=4+4+4+4=16
+$$
+
+Now, we substitute these values into our quaternion inverse formula:
+
+$$
+q^{-1}=\frac{2-2i-2j-2k}{16}
+$$
+
+Dividing each component by the squared magnitude gives us:
+
+$$
+\boxed{
+q^{-1}=0.125-0.125i-0.125j-0.125k
+}
+$$
+
+We can verify that the calculated quaternion is indeed the inverse of our original quaternion by multiplying them together:
+
+$$
+qq^{-1}=\frac{qq^*}{16}
+$$
+
+Since $qq^*=|q|^2$:
+
+$$
+qq^{-1}=\frac{16}{16}=1
+$$
+
+As we can see, multiplying our original quaternion by its inverse produces the identity quaternion.
+
+### 4.8.4. Inverse of a Unit Quaternion
+
+Remember that a unit quaternion is a quaternion whose magnitude is equal to one:
+
+$$
+|q|=1
+$$
+
+If we substitute this into our quaternion inverse formula:
+
+$$
+q^{-1}=\frac{q^*}{|q|^2}
+$$
+
+We get:
+
+$$
+q^{-1}=\frac{q^*}{1^2}
+$$
+
+Which simplifies to:
+
+$$
+\boxed{q^{-1}=q^*}
+$$
+
+This reveals a very important property of unit quaternions:
+
+**The inverse of a unit quaternion is equal to its conjugate.**
+
+This means that when working with unit quaternions, we do not need to calculate their squared magnitude or perform any division to obtain their inverse.
+
+Instead, we simply reverse the signs of their imaginary components:
+
+$$
+q=(w,x,y,z)
+$$
+
+$$
+\boxed{q^{-1}=(w,-x,-y,-z)}
+$$
+
+This is one of the main advantages of using unit quaternions when working with rotations.
+
+
+### 4.8.5. Why Do We Need Quaternion Inverses for Camera Rotations?
+
+When a quaternion represents a rotation, its inverse represents the opposite rotation. For example, suppose we have a unit quaternion that represents a rotation of 45 degrees around a particular axis. Its inverse represents a rotation of -45 degrees around that same axis. If we apply the original rotation and then apply its inverse, we return to our original orientation.
+
+Mathematically, this is expressed as:
+
+$$
+qq^{-1}=1
+$$
+
+Quaternion inverses are also an essential part of the mathematical operation that allows us to rotate ordinary 3D vectors using quaternions.
+
+Since we use unit quaternions to represent camera rotations, calculating their inverses becomes a particularly simple operation:
+
+$$
+\boxed{q^{-1}=q^* \quad \text{when } |q|=1}
+$$
+
+How quaternion inverses are used to rotate vectors will be covered in later sections. For now, simply remember that the inverse allows us to reverse the rotation represented by a quaternion, and that the inverse of a unit quaternion is equal to its conjugate.
+
 
 # 5. Quaternions in Our Camera
 
