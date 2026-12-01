@@ -982,7 +982,7 @@ The same exact analogy and processes apply to camera zoom. To sum it up, this gr
              └──────────────┘
 
 
-# 4. Quaternion Rotations
+# 4. Quaternion Fundamentals
 
 ## 4.0. Different Vector Notation
 
@@ -2873,10 +2873,17 @@ $$
 How quaternion inverses are used to rotate vectors will be covered in later sections. For now, simply remember that the inverse allows us to reverse the rotation represented by a quaternion, and that the inverse of a unit quaternion is equal to its conjugate.
 
 
-# 5. Quaternions in Our Camera
+# 5. Quaternion Rotations
 
-Perfect, now we have a basic knowledge about quaternions. Our next step is to learn how to intergrate them in our camera rotation so that we could evade the Gimbal Lock problem.
+Perfect, now we have a basic understanding about quaternion fundamentals and their mathematical representations. We know what a quaternion is, how to multiply them together, what is a unit quaternion, conjugates, inverses and why are they needed.
 
+Yet, we have still not answered a very important question: **How can we use quaternions to rotate something in 3D space?**
+
+In previous lessons, we learned how to use matrices to rotate objects. In this lesson, we will learn how to use quaternions, instead of matrices to accomplish the same thing, but without the dangers of encountering Gimbal Lock.
+
+Ok, before moving forward, we need to understand what information we have to have in order to describe a simple 3D rotation.
+
+## 5.1. Axis-Angle Representation
 
 
 
