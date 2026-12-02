@@ -2883,7 +2883,34 @@ In previous lessons, we learned how to use matrices to rotate objects. In this l
 
 Ok, before moving forward, we need to understand what information we have to have in order to describe a simple 3D rotation.
 
+
 ## 5.1. Axis-Angle Representation
+
+Before learning how to use quaternions for rotations, we need to understand rotations from a purely geometrical perspective. 
+
+Imagine that in D environment I ask you to rotate a vector by $90^\circ$. It is easy, we almost intuitively know that a vector will be rotated counterclockwise $90^\circ$. So if our initial vector position is:
+
+$$
+    \vec{v} = (1, 0)
+$$
+
+then after rotation it will point directly up:
+
+$$
+    \vec{v}' = (1, 0)
+$$
+
+But what if I asked you to rotate a vector in 3D environment? Immediately a question arises: **around which axis should we rotate the vector?**
+
+Remember that in order to rate you have to have an independant rotation axis. To calculate how many independant rotation axes does a dimension has, follow this simple equation:
+
+$$
+    \frac{n(n - 1)}{2} \\
+    n = \text{number of dimensions}
+$$
+
+So 2 dimensions has 1 independent rotation axis and 3 dimensions has 3 (4 would have 6).
+
 
 
 
