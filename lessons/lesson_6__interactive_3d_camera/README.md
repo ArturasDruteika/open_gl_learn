@@ -2888,7 +2888,7 @@ Ok, before moving forward, we need to understand what information we have to hav
 
 Before learning how to use quaternions for rotations, we need to understand rotations from a purely geometrical perspective. 
 
-Imagine that in D environment I ask you to rotate a vector by $90^\circ$. It is easy, we almost intuitively know that a vector will be rotated counterclockwise $90^\circ$. So if our initial vector position is:
+Imagine that in 2D environment I ask you to rotate a vector by $90^\circ$. It is easy, we almost intuitively know that a vector will be rotated counterclockwise $90^\circ$. So if our initial vector position is:
 
 $$
     \vec{v} = (1, 0)
@@ -2900,18 +2900,126 @@ $$
     \vec{v}' = (1, 0)
 $$
 
-But what if I asked you to rotate a vector in 3D environment? Immediately a question arises: **around which axis should we rotate the vector?**
+But what if I asked you to rotate a vector in 3D environment? Immediately a question arises: 
 
-Remember that in order to rate you have to have an independant rotation axis. To calculate how many independant rotation axes does a dimension has, follow this simple equation:
+**Around which axis should we rotate the vector?**
+
+*Remember that in order to rate you have to have an independant rotation axis. To calculate how many independant rotation axes does a dimension has, follow this simple equation:*
 
 $$
     \frac{n(n - 1)}{2} \\
     n = \text{number of dimensions}
 $$
 
-So 2 dimensions has 1 independent rotation axis and 3 dimensions has 3 (4 would have 6).
+*So 2 dimensions has 1 independent rotation axis and 3 dimensions has 3 (4 would have 6).*
+
+Since it is a 3D world, we can rotate that vector in 3 dimensions (X, Y, Z). So keep in mind that in more than 2 dimensions, we cannot specify only the rotation angle, we also need to specify the axis around which that vector will be rortated.
+
+Remember how earlier we learned about what are yaw, pitch and roll? Well, what they have in common is that all of them specify the rotation angle and an axis of rotation. So when we say "apply $90^\circ$ yaw rotation to this vector", we immediately know around which axis the rotation will be.
+
+When we want to mix those rotations, we have to follow the rule:
+
+$$
+R = R_z(\phi)R_y(90^\circ)R_x(\theta)
+$$
+
+But notice 1 thing. If we one to mix the rotations, we have to specify 3 angles. But here comes an interesting question: 
+
+**Why should we limit ourselves to rotations around these 3 axes?**
+
+There is nothing that prevents us from defining our own axis of rotation and then rotating the object around it. For example, we could say that an object will rotate around an axis that is in between X and Y axes. SO if:
+
+$$
+    \vec{x} = (1, 0, 0) \\
+    \vec{y} = (0, 1, 0)
+$$
+
+then the axis between them would be:
+
+$$
+    \vec{a} = (1, 1, 0)
+$$
+
+Nothing prevents us from rotating our object around this axes as it is a perfectly valid rotation axis.
+
+So notice one thing, we can specify the amount by which we want to rate an object and then specify a vector around which we are going to apply that rotation:
+
+- An angle $\theta$ representing how much we want to rotate around that axis.
+- A vector $\vec{n}$ representing the direction of the rotation axis.
+
+This way of describing a rotation is called **axis-angle representation**.
+
+Mathematically we can express it like:
+
+$$
+    \boxed{(\vec{n},\theta)}
+$$
 
 
+### 5.1.1. Normalizing the Rotation Axis
+
+There is one important thing to understand about the vector representing the rotation axis.
+
+Consider these 3 vectors:
+
+$$
+\vec{a}=(1,1,0) \\ 
+\vec{b}=(2,2,0) \\
+\vec{c}=(5,5,0)
+$$
+
+All these vectors point to the exact same direction, but their magnitudes are different. When we use vectors to represent the rotation, the only important thing about the vector is it's direction, we do not care how big the vector is.
+
+Because of this rule, we must normalize any vector that is defining a rotation axis:
+
+$$
+    \boxed{\vec{n}=\frac{\vec{a}}{|\vec{a}|}}
+$$
+
+Just keep in mind, that a vector, that defines a rotation axis, it's magnitude cannot be equal to 0 (zero vector).
+
+Let's normalize our previously defined axis:
+
+$$
+    \vec{a}=(1,1,0)
+$$
+
+
+
+First, calculate its magnitude:
+
+$$
+    |\vec{a}|=\sqrt{1^2+1^2+0^2}=\sqrt{2}
+$$
+
+Now divide each component by its magnitude:
+
+$$
+    \boxed
+    {
+        \vec{n}=
+        \left(
+        \frac{1}{\sqrt{2}},
+        \frac{1}{\sqrt{2}},
+        0
+        \right)
+    }
+$$
+
+Great, we have specified a vector that defines a rotation axis.
+
+
+### 5.1.2. Direction of Rotation
+
+Remember that earlier in this lesson we established conventions for positive and negative rotations.
+
+Since our rotation axis can now point in any direction in 3D space, we need a general rule for determining the positive direction of rotation.
+
+For this, we can use the right-hand rule.
+
+If you point the thumb of your right hand in the direction of the rotation axis, the direction in which your remaining fingers curl represents a positive rotation around that axis.
+
+A negative rotation happens in the opposite direction.
 
 
 # 6. Framebuffer and Viewport
