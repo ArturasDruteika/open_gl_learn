@@ -73,17 +73,26 @@ At the end of this lesson we will be able to control our camera and view our pyr
         - 4.8.5. [Why Do We Need Quaternion Inverses for Camera Rotations?](#485-why-do-we-need-quaternion-inverses-for-camera-rotations)
 5. [Quaternion Rotations](#5-quaternion-rotations)
     - 5.1. [Axis-Angle Representation](#51-axis-angle-representation)
-    - 5.2. [Representing a 3D Vector as a Quaternion](#52-representing-a-3d-vector-as-a-quaternion)
-    - 5.3. [Constructing a Rotation Quaternion](#53-constructing-a-rotation-quaternion)
-        - 5.3.1. [Geometric Interpretation of a Rotation Quaternion](#531-geometric-interpretation-of-a-rotation-quaternion)
-    - 5.4. [Rotating a Vector Using a Quaternion](#54-rotating-a-vector-using-a-quaternion)
-        - 5.4.1. [Deriving the Quaternion Rotation Formula](#541-deriving-the-quaternion-rotation-formula)
-        - 5.4.2. [Why Do We Use Half-Angles?](#542-why-do-we-use-half-angles)
-        - 5.4.3. [Numerical Example](#543-numerical-example)
-    - 5.5. [Equivalent Rotation Quaternions](#55-equivalent-rotation-quaternions)
-    - 5.6. [Combining Quaternion Rotations](#56-combining-quaternion-rotations)
-        - 5.6.1. [Order of Quaternion Multiplication](#561-order-of-quaternion-multiplication)
-    - 5.7. [World Space vs. Local Space Rotations](#57-world-space-vs-local-space-rotations)
+        - 5.1.1. [Normalizing the Rotation Axis](#511-normalizing-the-rotation-axis)
+        - 5.1.2. [Direction of Rotation](#512-direction-of-rotation)
+    - 5.2. [Rodrigues' Rotation Formula](#52-rodrigues-rotation-formula)
+        - 5.2.1. [Decomposing a Vector](#521-decomposing-a-vector)
+        - 5.2.2. [Rotating the Perpendicular Component](#522-rotating-the-perpendicular-component)
+        - 5.2.3. [Reconstructing the Rotated Vector](#523-reconstructing-the-rotated-vector)
+        - 5.2.4. [Deriving Rodrigues' Rotation Formula](#524-deriving-rodrigues-rotation-formula)
+        - 5.2.5. [Numerical Example](#525-numerical-example)
+    - 5.3. [Representing a 3D Vector as a Quaternion](#53-representing-a-3d-vector-as-a-quaternion)
+    - 5.4. [Constructing a Rotation Quaternion](#54-constructing-a-rotation-quaternion)
+        - 5.4.1. [Geometric Interpretation of a Rotation Quaternion](#541-geometric-interpretation-of-a-rotation-quaternion)
+    - 5.5. [Rotating a Vector Using a Quaternion](#55-rotating-a-vector-using-a-quaternion)
+        - 5.5.1. [Deriving the Quaternion Rotation Formula](#551-deriving-the-quaternion-rotation-formula)
+        - 5.5.2. [Equivalence to Rodrigues' Rotation Formula](#552-equivalence-to-rodrigues-rotation-formula)
+        - 5.5.3. [Why Do We Use Half-Angles?](#553-why-do-we-use-half-angles)
+        - 5.5.4. [Numerical Example](#554-numerical-example)
+    - 5.6. [Equivalent Rotation Quaternions](#56-equivalent-rotation-quaternions)
+    - 5.7. [Combining Quaternion Rotations](#57-combining-quaternion-rotations)
+        - 5.7.1. [Order of Quaternion Multiplication](#571-order-of-quaternion-multiplication)
+    - 5.8. [World Space vs. Local Space Rotations](#58-world-space-vs-local-space-rotations)
 6. [Quaternions in Our Camera](#6-quaternions-in-our-camera)
     - 6.1. [Representing Camera Orientation](#61-representing-camera-orientation)
     - 6.2. [Initial Camera Orientation](#62-initial-camera-orientation)
@@ -92,7 +101,7 @@ At the end of this lesson we will be able to control our camera and view our pyr
     - 6.5. [Calculating Camera Direction Vectors](#65-calculating-camera-direction-vectors)
     - 6.6. [Calculating Camera Position](#66-calculating-camera-position)
     - 6.7. [Constructing the View Matrix](#67-constructing-the-view-matrix)
-6. [Framebuffer and Viewport](#6-framebuffer-and-viewport)
+7. [Framebuffer and Viewport](#7-framebuffer-and-viewport)
 
 
 # 0. Project Structure
@@ -3020,6 +3029,184 @@ For this, we can use the right-hand rule.
 If you point the thumb of your right hand in the direction of the rotation axis, the direction in which your remaining fingers curl represents a positive rotation around that axis.
 
 A negative rotation happens in the opposite direction.
+
+
+## 5.2. Rodrigues' Rotation Formula
+
+In the previous section, we learned how to describe an arbitrary rotation in 3D space using axis-angle representation:
+
+$$
+\boxed{(\vec{n},\theta)}
+$$
+
+Where:
+
+$\vec{n}$ is a normalized vector representing the rotation axis.
+
+$\theta$ is the angle by which we want to rotate.
+
+Great, we know how to describe a rotation, but we still do not know how to actually perform it.
+
+Imagine that we have some arbitrary vector:
+
+$$
+\vec{v}=(v_x,v_y,v_z)
+$$
+
+And we want to rotate it around some arbitrary rotation axis:
+
+$$
+\vec{n}=(n_x,n_y,n_z)
+$$
+
+By an angle $\theta$.
+
+How do we calculate the coordinates of the resulting vector $\vec{v}'$?
+
+It turns out that there is a mathematical formula designed to solve exactly this problem. It is called **Rodrigues' rotation** formula. But instead of immediately looking at the formula itself, let's try to construct it ourselves using the mathematical knowledge that we have accumulated throughout these lessons.
+
+
+### 5.2.1. Decomposing a Vector
+
+Before performing any rotations, let's first understand the geometrical relationship between our vector $\vec{v}$ and our rotation axis $\vec{n}$.
+
+Any vector $\vec{v}$ can be decomposed into 2 components relative to our rotation axis:
+
+A component that is parallel to the rotation axis — $\vec{v}_{n{\parallel}}$.
+
+A component that is perpendicular to the rotation axis — $\vec{v}_{n{\perp}}$.
+
+Mathematically, we can express this relationship as:
+
+$$
+    \boxed{\vec{v}=\vec{v}_{n{\parallel}}+\vec{v}_{n{\perp}}}
+$$
+
+Why would we want to decompose our vector into these 2 components? Imagine that our rotation axis is simply the Y-axis:
+
+$$
+\vec{n}=(0,1,0)
+$$
+
+And we have a vector:
+
+$$
+\vec{v}=(3,2,4)
+$$
+
+If we rotate this vector around the Y-axis, what happens to each of its components?
+
+Its X and Z coordinates will generally change, but its Y coordinate will always remain the same. This is because the rotation happens around the Y-axis, meaning that the component parallel to that axis is unaffected by the rotation.
+
+In this particular example, we could decompose our vector into:
+
+$$
+\vec{v}_{n{\parallel}}=(0,2,0)
+$$
+
+$$
+\vec{v}_{n{\perp}}=(3,0,4)
+$$
+
+If we add both vectors together, we get our original vector:
+
+$$
+\vec{v}=(0,2,0)+(3,0,4)
+$$
+
+$$
+\vec{v}=(3,2,4)
+$$
+
+The exact same principle applies to any arbitrary rotation axis in 3D space.
+
+**When rotating a vector around an axis, its parallel component remains unchanged, while its perpendicular component rotates around that axis. But how do we calculate these 2 components if our rotation axis is not simply the X, Y or Z axis?**
+
+But how do we calculate these 2 components if our rotation axis is not simply the X, Y or Z axis?
+
+#### Calculating the Parallel Component
+
+Remember one of the mathematical properties of the dot product:
+
+$$
+    |\vec{a}||\vec{b}|\cos\alpha
+$$
+
+Where $\alpha$ is the angle between the 2 vectors.
+
+Let's apply this formula to our original vector $\vec{v}$ and our normalized rotation axis $\vec{n}$:
+
+$$
+    |\vec{n}||\vec{v}|\cos\alpha
+$$
+
+Because we normalized our rotation axis in the previous section, we know that:
+
+$$
+    |\vec{n}|=1
+$$
+
+Therefore:
+
+$$
+    |\vec{v}|\cos\alpha
+$$
+
+Notice that the resulting scalar tells us how much of our vector $\vec{v}$ lies along the direction of our rotation axis.
+
+This is called a scalar projection.
+
+But we do not want just a scalar value. We want an actual 3D vector representing the parallel component of our original vector.
+
+Since we already know the direction of that component (it lies along our rotation axis), we can simply multiply our normalized rotation axis by the calculated scalar projection:
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})
+$$
+
+This operation is called a vector projection.
+
+#### Calculating the Perpendicular Component
+
+Now that we know the parallel component of our vector, calculating the perpendicular component becomes very simple.
+
+Remember that:
+
+$$
+    \vec{v}{\parallel}
+    +
+    \vec{v}{\perp}
+$$
+
+Moving the parallel component to the other side of the equation:
+
+$$
+    \vec{v}-\vec{v}_{\parallel}
+$$
+
+Since we already know how to calculate $\vec{v}_{\parallel}$, we can substitute its mathematical expression into our equation:
+
+$$
+    \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+$$
+
+Great, given any arbitrary vector $\vec{v}$ and any normalized rotation axis $\vec{n}$, we can now decompose our vector into its parallel and perpendicular components.
+
+To summarize:
+
+$$
+    \boxed{
+        \begin{aligned}
+            \vec{v}_{\parallel}
+            &=
+            \vec{n}(\vec{n}\cdot\vec{v})
+            \\[8pt]
+            \vec{v}_{\perp}
+            &=
+            \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+        \end{aligned}
+    }
+$$
 
 
 # 6. Framebuffer and Viewport
