@@ -3124,19 +3124,75 @@ The exact same principle applies to any arbitrary rotation axis in 3D space.
 
 But how do we calculate these 2 components if our rotation axis is not simply the X, Y or Z axis?
 
-#### Calculating the Parallel Component
+#### 5.2.1.1. Calculating the Parallel Component
 
-Remember one of the mathematical properties of the dot product:
+Before calculating the parallel component of our vector $\vec{v}$, let's first understand its geometrical relationship with our rotation axis $\vec{n}$.
+
+Let's denote the angle between our original vector $\vec{v}$ and our rotation axis $\vec{n}$ as $\alpha$.
+
+![Vector decomposition](assets/vector_projection.png)
+
+Remember from basic trigonometry that the cosine of an angle in a right-angled triangle is defined as:
 
 $$
+    \cos\alpha=
+    \frac{\text{adjacent}}{\text{hypotenuse}}
+$$
+
+If we look at the right-angled triangle formed by our original vector and its parallel and perpendicular components, assuming that $\alpha$ is an acute angle, we have:
+
+- The hypotenuse — the magnitude of our original vector $|\vec{v}|$.
+- The adjacent side — the magnitude of our parallel component $|\vec{v}_{n{\parallel}}|$.
+- The opposite side — the magnitude of our perpendicular component $|\vec{v}_{n{\perp}}|$.
+
+Therefore, we can express the cosine of our angle $\alpha$ as:
+
+$$
+    \cos\alpha=
+    \frac{|\vec{v}_{n{\parallel}}|}{|\vec{v}|}
+$$
+
+Multiplying both sides of the equation by $|\vec{v}|$, we get:
+
+$$
+    |\vec{v}_{n{\parallel}}|=|\vec{v}|\cos\alpha
+$$
+
+Great, we now know how to calculate the magnitude of the parallel component when $\alpha$ is an acute angle.
+
+More generally, the expression:
+
+$$
+    \boxed{|\vec{v}|\cos\alpha}
+$$
+
+Is called a **scalar projection** of our vector $\vec{v}$ onto our rotation axis $\vec{n}$.
+
+Notice that I said scalar projection and not magnitude. This is because the scalar projection can also be negative:
+
+- When $\alpha < 90^\circ$, the scalar projection is positive.
+- When $\alpha = 90^\circ$, the scalar projection is equal to 0.
+- When $\alpha > 90^\circ$, the scalar projection is negative.
+
+A negative scalar projection simply means that our parallel component points in the opposite direction to our rotation axis.
+
+But there is one small problem with our current formula. In order to calculate the scalar projection, we would first need to calculate the angle $\alpha$ between our 2 vectors.
+
+Can we somehow calculate the scalar projection without explicitly calculating this angle?
+
+Remember the geometrical definition of the dot product:
+
+$$
+    \vec{a}\cdot\vec{b}
+    =
     |\vec{a}||\vec{b}|\cos\alpha
 $$
-
-Where $\alpha$ is the angle between the 2 vectors.
 
 Let's apply this formula to our original vector $\vec{v}$ and our normalized rotation axis $\vec{n}$:
 
 $$
+    \vec{n}\cdot\vec{v}
+    =
     |\vec{n}||\vec{v}|\cos\alpha
 $$
 
@@ -3149,42 +3205,128 @@ $$
 Therefore:
 
 $$
+    \vec{n}\cdot\vec{v}
+    =
+    1\cdot|\vec{v}|\cos\alpha
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        \vec{n}\cdot\vec{v}
+        =
+        |\vec{v}|\cos\alpha
+    }
+$$
+
+Notice something interesting here. The expression on the right side of our equation is exactly the scalar projection formula that we derived earlier using basic trigonometry.
+
+This means that by calculating the dot product between our original vector and our normalized rotation axis, we are directly calculating the scalar projection.
+
+And we do not even need to know the angle $\alpha$!
+
+But we still have one more problem. The scalar projection is just a numerical value, while what we actually want to calculate is a 3D vector representing the parallel component of our original vector.
+
+Remember what happens when we multiply a normalized vector by a scalar.
+
+For example, let's take the following normalized vector:
+
+$$
+    \vec{n}=(0,1,0)
+$$
+
+If we multiply this vector by a scalar value of 3:
+
+$$
+    3\vec{n}=3(0,1,0)
+$$
+
+We get:
+
+$$
+    3\vec{n}=(0,3,0)
+$$
+
+We have constructed a vector that points in exactly the same direction as our original normalized vector, but instead of having a magnitude of 1, it now has a magnitude of 3.
+
+The exact same principle can be applied to our scalar projection.
+
+We already know 2 things:
+
+- The direction of our rotation axis — $\vec{n}$.
+- How far along that direction our parallel component extends — $|\vec{v}|\cos\alpha$.
+
+Since our rotation axis is normalized, we can simply multiply it by our calculated scalar projection:
+
+$$
+    \vec{v}_{n{\parallel}}
+    =
+    \vec{n}(|\vec{v}|\cos\alpha)
+$$
+
+But remember that we previously established that:
+
+$$
     |\vec{v}|\cos\alpha
+    =
+    \vec{n}\cdot\vec{v}
 $$
 
-Notice that the resulting scalar tells us how much of our vector $\vec{v}$ lies along the direction of our rotation axis.
-
-This is called a scalar projection.
-
-But we do not want just a scalar value. We want an actual 3D vector representing the parallel component of our original vector.
-
-Since we already know the direction of that component (it lies along our rotation axis), we can simply multiply our normalized rotation axis by the calculated scalar projection:
+Since both expressions produce exactly the same scalar value, we can substitute the dot product into our parallel component formula:
 
 $$
-    \vec{n}(\vec{n}\cdot\vec{v})
+    \boxed{
+        \vec{v}_{n{\parallel}}
+        =
+        \vec{n}(\vec{n}\cdot\vec{v})
+    }
 $$
 
-This operation is called a vector projection.
+This operation is called a **vector projection**.
 
-#### Calculating the Perpendicular Component
+Do not confuse scalar projection with vector projection:
+
+- **Scalar projection** tells us how far along the direction of our rotation axis the parallel component extends.
+- **Vector projection** gives us the actual vector representing that parallel component.
+
+Mathematically, we can summarize both operations as:
+
+$$
+    \boxed{
+        \begin{aligned}
+            \text{Scalar projection}
+            &=
+            \vec{n}\cdot\vec{v}
+            \\[8pt]
+            \text{Vector projection}
+            &=
+            \vec{n}(\vec{n}\cdot\vec{v})
+        \end{aligned}
+    }
+$$
+
+Great, given any arbitrary 3D vector $\vec{v}$ and any normalized rotation axis $\vec{n}$, we can now calculate the component of our vector that is parallel to the rotation axis.
+
+Keep in mind that this is the component that will remain unchanged when we perform our rotation.
+
+#### 5.2.1.2. Calculating the Perpendicular Component
 
 Now that we know the parallel component of our vector, calculating the perpendicular component becomes very simple.
 
 Remember that:
 
 $$
-    \vec{v}{\parallel}
-    +
-    \vec{v}{\perp}
+    \vec{v}=\vec{v}_{n{\parallel}}+\vec{v}_{n{\perp}}
 $$
 
 Moving the parallel component to the other side of the equation:
 
 $$
-    \vec{v}-\vec{v}_{\parallel}
+    \vec{v}_{n{\perp}} = \vec{v}-\vec{v}_{n{\parallel}}
 $$
 
-Since we already know how to calculate $\vec{v}_{\parallel}$, we can substitute its mathematical expression into our equation:
+Since we already know how to calculate $\vec{v}_{n{\parallel}}$, we can substitute its mathematical expression into our equation:
 
 $$
     \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
@@ -3197,11 +3339,11 @@ To summarize:
 $$
     \boxed{
         \begin{aligned}
-            \vec{v}_{\parallel}
+            \vec{v}_{n{\parallel}}
             &=
             \vec{n}(\vec{n}\cdot\vec{v})
             \\[8pt]
-            \vec{v}_{\perp}
+            \vec{v}_{n{\perp}}
             &=
             \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
         \end{aligned}
