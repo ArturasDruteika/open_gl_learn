@@ -3351,6 +3351,294 @@ $$
 $$
 
 
+### 5.2.2. Rotating the Perpendicular Component
+
+Now comes, in my opinion, the most interesting part of this entire formula. Remember that our parallel component does not change when performing a rotation around our rotation axis.
+
+This means that we only need to figure out how to rotate $\vec{v}_{\perp}$.
+
+But notice something interesting about $\vec{v}_{\perp}$. Since it is perpendicular to our rotation axis, it lies in a plane perpendicular to that axis. No matter by how many degrees we rotate this vector around $\vec{n}$, the resulting vector will always remain in that same plane.
+
+Do you see where this is going?
+
+**We have essentially reduced our 3D rotation problem to a 2D rotation problem!**
+
+Remember how at the beginning of Section 5.1 we discussed rotations in a 2D environment? For a positive counterclockwise rotation by an angle $\theta$, our 2D rotation matrix was:
+
+$$
+    R(\theta) = 
+    \begin{bmatrix}
+        \cos\theta & -\sin\theta \\
+        \sin\theta & \cos\theta
+    \end{bmatrix}
+$$
+
+If we take our original X basis vector:
+
+$$
+    \vec{e}_x=(1,0)
+$$
+
+And rotate it using our rotation matrix, we get:
+
+$$
+    \vec{e}_x'=
+    \begin{bmatrix}
+        \cos\theta & -\sin\theta \\
+        \sin\theta & \cos\theta
+    \end{bmatrix}
+    \begin{bmatrix}
+        1 \\
+        0
+    \end{bmatrix}
+$$
+
+Performing matrix-vector multiplication:
+
+$$
+    \vec{e}_x'=
+    \begin{bmatrix}
+        1\cdot\cos\theta-0\cdot\sin\theta \\
+        1\cdot\sin\theta+0\cdot\cos\theta
+    \end{bmatrix}
+$$
+
+Which simplifies to:
+
+$$
+    \vec{e}_x'=
+    \begin{bmatrix}
+        \cos\theta \\
+        \sin\theta
+    \end{bmatrix}
+$$
+
+Or, using our usual vector notation:
+
+$$
+    \vec{e}_x'=(\cos\theta,\sin\theta)
+$$
+
+Another way of expressing this resulting vector is as a linear combination of our original X and Y basis vectors.
+
+Before doing so, let's remember what our original X and Y basis vectors look like:
+
+$$
+    \vec{e}_x=(1,0) \\
+    \vec{e}_y=(0,1)
+$$
+
+Now let's take our resulting rotated vector:
+
+$$
+    \vec{e}_x'=(\cos\theta,\sin\theta)
+$$
+
+Since vector addition is performed component by component, we can decompose this vector into 2 separate vectors:
+
+$$
+    \vec{e}_x'=
+    (\cos\theta,0)
+    +
+    (0,\sin\theta)
+$$
+
+Notice that the first vector contains only the X component, while the second vector contains only the Y component.
+
+Using scalar multiplication, we can rewrite the first vector as:
+
+$$
+    (\cos\theta,0)=(1,0)\cos\theta
+$$
+
+And the second vector as:
+
+$$
+    (0,\sin\theta)=(0,1)\sin\theta
+$$
+
+Substituting both of these expressions into our rotated vector equation, we get:
+
+$$
+    \vec{e}_x'=
+    (1,0)\cos\theta
+    +
+    (0,1)\sin\theta
+$$
+
+But remember that $(1,0)$ and $(0,1)$ are nothing other than our original X and Y basis vectors:
+
+$$
+    (1,0)=\vec{e}_x \\
+    (0,1)=\vec{e}_y
+$$
+
+Therefore, we can substitute them into our equation:
+
+$$
+    \boxed{
+        \vec{e}_x'=
+        \vec{e}_x\cos\theta
+        +
+        \vec{e}_y\sin\theta
+    }
+$$
+
+Notice that we have not changed anything about our resulting rotated vector. We have simply found another way of expressing the exact same vector:
+
+$$
+    \boxed{
+        (\cos\theta,\sin\theta)
+        =
+        \vec{e}_x\cos\theta
+        +
+        \vec{e}_y\sin\theta
+    }
+$$
+
+Instead of explicitly specifying the X and Y coordinates of our rotated vector, we are constructing it by scaling our original basis vectors and adding them together.
+
+- $\cos\theta$ tells us by how much we need to scale our original X basis vector.
+- $\sin\theta$ tells us by how much we need to scale our original Y basis vector.
+
+But why did we spend time rewriting something that was already mathematically correct?
+
+The advantage of this notation is that we can express our rotation using 2 perpendicular directions rather than explicitly relying on the X and Y coordinate axes.
+
+If we can construct 2 appropriately oriented perpendicular vectors of equal magnitude within our arbitrary rotation plane in 3D space, we can apply the exact same mathematical principle to rotate a vector within that plane.
+
+This is exactly the same mathematics that we are going to use to rotate our perpendicular vector.
+
+There is just 1 small problem. Our plane is not necessarily the XY plane. Depending on the direction of our rotation axis $\vec{n}$, this plane can have any orientation in 3D space.
+
+Because of this, we cannot simply use our standard X and Y basis vectors. We need to construct our own perpendicular directions within that plane.
+
+
+#### 5.2.2.1. Constructing a Perpendicular Vector
+
+We already have one vector that lies in our plane:
+
+$$
+    \vec{v}_{\perp}
+$$
+
+Now we need another vector that satisfies these 3 conditions:
+
+1. It must be perpendicular to $\vec{v}_{\perp}$.
+2. It must be perpendicular to our rotation axis $\vec{n}$, so that it lies in the same plane as $\vec{v}_{\perp}$.
+3. It must have the same magnitude as $\vec{v}_{\perp}$.
+
+Do we know any mathematical operation that could help us construct such a vector? Yes, the cross product!
+
+Let's construct a new vector $\vec{w}$ using the following operation:
+
+$$
+    \boxed{\vec{w}=\vec{n}\times\vec{v}_{\perp}}
+$$
+
+Remember that the result of a cross product is perpendicular to both vectors used in the operation. Therefore, $\vec{w}$ is perpendicular to both $\vec{n}$ and $\vec{v}_{\perp}$.
+
+This satisfies our first 2 conditions. But what about the magnitude?
+
+Remember the magnitude formula of a cross product:
+
+$$
+    |\vec{a}||\vec{b}|\sin\alpha
+$$
+
+Applying this formula to our vectors:
+
+$$
+    |\vec{n}||\vec{v}_{\perp}|\sin\alpha
+$$
+
+We know that our rotation axis is normalized:
+
+$$
+    |\vec{n}|=1
+$$
+
+We also know that $\vec{v}_{\perp}$ is perpendicular to $\vec{n}$, which means that the angle between these vectors is $90^\circ$.
+
+Assuming $\vec{v}_{\perp}$ is not a zero vector:
+
+$$
+    \alpha=90^\circ
+$$
+
+Therefore:
+
+$$
+    1\cdot|\vec{v}_{\perp}|\cdot\sin90^\circ
+$$
+
+Since:
+
+$$
+    \sin90^\circ=1
+$$
+
+We get:
+
+$$
+    \boxed{|\vec{w}|=|\vec{v}_{\perp}|}
+$$
+
+Great! Our newly constructed vector satisfies all 3 conditions.
+
+We now have 2 perpendicular vectors of equal magnitude lying in a plane perpendicular to our rotation axis:
+
+$$
+    \vec{v}_{\perp}
+$$
+
+$$
+    \vec{w}=\vec{n}\times\vec{v}_{\perp}
+$$
+
+Just keep in mind that the order of the cross product is important. We use $\vec{n}\times\vec{v}{\perp}$ and not $\vec{v}{\perp}\times\vec{n}$ because we want our positive rotation to follow the right-hand rule that we defined in the previous section.
+
+#### 5.2.2.2. Performing the Rotation
+
+Now we can apply the exact same idea that we used for our 2D rotation.
+
+Previously, we had:
+
+$$
+    \vec{e}_x\cos\theta
+    +
+    \vec{e}_y\sin\theta
+$$
+
+Instead of using the standard X and Y basis vectors, we can use our newly constructed perpendicular vectors:
+
+$$
+    \vec{v}_{\perp}\cos\theta
+    +
+    \vec{w}\sin\theta
+$$
+
+Since $\vec{w}$ is defined as:
+
+$$
+    \vec{w}=\vec{n}\times\vec{v}_{\perp}
+$$
+
+We can substitute it into our equation:
+
+$$
+\vec{v}{\perp}\cos\theta
++
+(\vec{n}\times\vec{v}{\perp})\sin\theta
+$$
+
+And there we have it!
+
+We have successfully rotated the perpendicular component of our original vector around an arbitrary axis in 3D space.
+
+If $\vec{v}_{\perp}$ happens to be a zero vector, our original vector lies entirely along the rotation axis. In that case, there is nothing to rotate, and the same formula correctly returns a zero perpendicular component.
+
+
 # 6. Framebuffer and Viewport
 
 In the 1.2.3. section I talked a little bit about GLFW window, OpenGL viewport and OpenGL framebuffer. Here I want to spend a little more time explaining the difference between them, because when finding words to explain their differences I found out that I struggle to do so easily. Because the goal of these lessons is to teach you OpenGL and rendering basics in such a way that even a child could understand I decided that a separate section for this topic is necessary.
