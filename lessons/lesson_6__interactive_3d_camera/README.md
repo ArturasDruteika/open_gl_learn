@@ -3020,13 +3020,9 @@ Great, we have specified a vector that defines a rotation axis.
 
 ### 5.1.2. Direction of Rotation
 
-Remember that earlier in this lesson we established conventions for positive and negative rotations.
+Remember that earlier in this lesson we established conventions for positive and negative rotations. Since our rotation axis can now point in any direction in 3D space, we need a general rule for determining the positive direction of rotation.
 
-Since our rotation axis can now point in any direction in 3D space, we need a general rule for determining the positive direction of rotation.
-
-For this, we can use the right-hand rule.
-
-If you point the thumb of your right hand in the direction of the rotation axis, the direction in which your remaining fingers curl represents a positive rotation around that axis.
+For this, we can use the right-hand rule. If you point the thumb of your right hand in the direction of the rotation axis, the direction in which your remaining fingers curl represents a positive rotation around that axis.
 
 A negative rotation happens in the opposite direction.
 
@@ -3419,6 +3415,8 @@ $$
     \vec{e}_x'=(\cos\theta,\sin\theta)
 $$
 
+So this $\vec{e}_x'$ is where the original x axis points to now after a rotation transformation.
+
 Another way of expressing this resulting vector is as a linear combination of our original X and Y basis vectors.
 
 Before doing so, let's remember what our original X and Y basis vectors look like:
@@ -3514,19 +3512,21 @@ There is just 1 small problem. Our plane is not necessarily the XY plane. Depend
 Because of this, we cannot simply use our standard X and Y basis vectors. We need to construct our own perpendicular directions within that plane.
 
 
-#### 5.2.2.1. Constructing a Perpendicular Vector
+#### 5.2.2.1. Constructing a Second Perpendicular Vector
 
 We already have one vector that lies in our plane:
 
 $$
-    \vec{v}_{\perp}
+    \vec{v}_{n{\perp}}
 $$
 
 Now we need another vector that satisfies these 3 conditions:
 
-1. It must be perpendicular to $\vec{v}_{\perp}$.
-2. It must be perpendicular to our rotation axis $\vec{n}$, so that it lies in the same plane as $\vec{v}_{\perp}$.
-3. It must have the same magnitude as $\vec{v}_{\perp}$.
+1. It must be perpendicular to $\vec{v}_{n{\perp}}$.
+2. It must be perpendicular to our rotation axis $\vec{n}$, so that it lies in the same plane as $\vec{v}_{n{\perp}}$.
+3. It must have the same magnitude as $\vec{v}_{n{\perp}}$.
+
+![Perpendicular w](assets/perpendicular_w.png)
 
 Do we know any mathematical operation that could help us construct such a vector? Yes, the cross product!
 
@@ -3627,9 +3627,9 @@ $$
 We can substitute it into our equation:
 
 $$
-\vec{v}{\perp}\cos\theta
-+
-(\vec{n}\times\vec{v}{\perp})\sin\theta
+    \vec{v}{\perp}\cos\theta
+    +
+    (\vec{n}\times\vec{v}{\perp})\sin\theta
 $$
 
 And there we have it!
