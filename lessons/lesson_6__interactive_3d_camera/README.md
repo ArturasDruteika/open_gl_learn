@@ -3068,14 +3068,14 @@ Before performing any rotations, let's first understand the geometrical relation
 
 Any vector $\vec{v}$ can be decomposed into 2 components relative to our rotation axis:
 
-A component that is parallel to the rotation axis — $\vec{v}_{n{\parallel}}$.
+A component that is parallel to the rotation axis — $\vec{v}_{n\parallel}$.
 
-A component that is perpendicular to the rotation axis — $\vec{v}_{n{\perp}}$.
+A component that is perpendicular to the rotation axis — $\vec{v}_{n\perp}$.
 
 Mathematically, we can express this relationship as:
 
 $$
-    \boxed{\vec{v}=\vec{v}_{n{\parallel}}+\vec{v}_{n{\perp}}}
+    \boxed{\vec{v}=\vec{v}_{n\parallel}+\vec{v}_{n\perp}}
 $$
 
 Why would we want to decompose our vector into these 2 components? Imagine that our rotation axis is simply the Y-axis:
@@ -3097,11 +3097,11 @@ Its X and Z coordinates will generally change, but its Y coordinate will always 
 In this particular example, we could decompose our vector into:
 
 $$
-\vec{v}_{n{\parallel}}=(0,2,0)
+\vec{v}_{n\parallel}=(0,2,0)
 $$
 
 $$
-\vec{v}_{n{\perp}}=(3,0,4)
+\vec{v}_{n\perp}=(3,0,4)
 $$
 
 If we add both vectors together, we get our original vector:
@@ -3138,20 +3138,20 @@ $$
 If we look at the right-angled triangle formed by our original vector and its parallel and perpendicular components, assuming that $\alpha$ is an acute angle, we have:
 
 - The hypotenuse — the magnitude of our original vector $|\vec{v}|$.
-- The adjacent side — the magnitude of our parallel component $|\vec{v}_{n{\parallel}}|$.
-- The opposite side — the magnitude of our perpendicular component $|\vec{v}_{n{\perp}}|$.
+- The adjacent side — the magnitude of our parallel component $|\vec{v}_{n\parallel}|$.
+- The opposite side — the magnitude of our perpendicular component $|\vec{v}_{n\perp}|$.
 
 Therefore, we can express the cosine of our angle $\alpha$ as:
 
 $$
     \cos\alpha=
-    \frac{|\vec{v}_{n{\parallel}}|}{|\vec{v}|}
+    \frac{|\vec{v}_{n\parallel}|}{|\vec{v}|}
 $$
 
 Multiplying both sides of the equation by $|\vec{v}|$, we get:
 
 $$
-    |\vec{v}_{n{\parallel}}|=|\vec{v}|\cos\alpha
+    |\vec{v}_{n\parallel}|=|\vec{v}|\cos\alpha
 $$
 
 Great, we now know how to calculate the magnitude of the parallel component when $\alpha$ is an acute angle.
@@ -3256,7 +3256,7 @@ We already know 2 things:
 Since our rotation axis is normalized, we can simply multiply it by our calculated scalar projection:
 
 $$
-    \vec{v}_{n{\parallel}}
+    \vec{v}_{n\parallel}
     =
     \vec{n}(|\vec{v}|\cos\alpha)
 $$
@@ -3273,7 +3273,7 @@ Since both expressions produce exactly the same scalar value, we can substitute 
 
 $$
     \boxed{
-        \vec{v}_{n{\parallel}}
+        \vec{v}_{n\parallel}
         =
         \vec{n}(\vec{n}\cdot\vec{v})
     }
@@ -3313,16 +3313,16 @@ Now that we know the parallel component of our vector, calculating the perpendic
 Remember that:
 
 $$
-    \vec{v}=\vec{v}_{n{\parallel}}+\vec{v}_{n{\perp}}
+    \vec{v}=\vec{v}_{n\parallel}+\vec{v}_{n\perp}
 $$
 
 Moving the parallel component to the other side of the equation:
 
 $$
-    \vec{v}_{n{\perp}} = \vec{v}-\vec{v}_{n{\parallel}}
+    \vec{v}_{n\perp} = \vec{v}-\vec{v}_{n\parallel}
 $$
 
-Since we already know how to calculate $\vec{v}_{n{\parallel}}$, we can substitute its mathematical expression into our equation:
+Since we already know how to calculate $\vec{v}_{n\parallel}$, we can substitute its mathematical expression into our equation:
 
 $$
     \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
@@ -3335,11 +3335,11 @@ To summarize:
 $$
     \boxed{
         \begin{aligned}
-            \vec{v}_{n{\parallel}}
+            \vec{v}_{n\parallel}
             &=
             \vec{n}(\vec{n}\cdot\vec{v})
             \\[8pt]
-            \vec{v}_{n{\perp}}
+            \vec{v}_{n\perp}
             &=
             \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
         \end{aligned}
@@ -3351,9 +3351,9 @@ $$
 
 Now comes, in my opinion, the most interesting part of this entire formula. Remember that our parallel component does not change when performing a rotation around our rotation axis.
 
-This means that we only need to figure out how to rotate $\vec{v}_{\perp}$.
+This means that we only need to figure out how to rotate $\vec{v}_{n\perp}$.
 
-But notice something interesting about $\vec{v}_{\perp}$. Since it is perpendicular to our rotation axis, it lies in a plane perpendicular to that axis. No matter by how many degrees we rotate this vector around $\vec{n}$, the resulting vector will always remain in that same plane.
+But notice something interesting about $\vec{v}_{n\perp}$. Since it is perpendicular to our rotation axis, it lies in a plane perpendicular to that axis. No matter by how many degrees we rotate this vector around $\vec{n}$, the resulting vector will always remain in that same plane.
 
 Do you see where this is going?
 
@@ -3517,14 +3517,14 @@ Because of this, we cannot simply use our standard X and Y basis vectors. We nee
 We already have one vector that lies in our plane:
 
 $$
-    \vec{v}_{n{\perp}}
+    \vec{v}_{n\perp}
 $$
 
 Now we need another vector that satisfies these 3 conditions:
 
-1. It must be perpendicular to $\vec{v}_{n{\perp}}$.
-2. It must be perpendicular to our rotation axis $\vec{n}$, so that it lies in the same plane as $\vec{v}_{n{\perp}}$.
-3. It must have the same magnitude as $\vec{v}_{n{\perp}}$.
+1. It must be perpendicular to $\vec{v}_{n\perp}$.
+2. It must be perpendicular to our rotation axis $\vec{n}$, so that it lies in the same plane as $\vec{v}_{n\perp}$.
+3. It must have the same magnitude as $\vec{v}_{n\perp}$.
 
 ![Perpendicular w](assets/perpendicular_w.png)
 
@@ -3533,10 +3533,10 @@ Do we know any mathematical operation that could help us construct such a vector
 Let's construct a new vector $\vec{w}$ using the following operation:
 
 $$
-    \boxed{\vec{w}=\vec{n}\times\vec{v}_{\perp}}
+    \boxed{\vec{w}=\vec{n}\times\vec{v}_{n\perp}}
 $$
 
-Remember that the result of a cross product is perpendicular to both vectors used in the operation. Therefore, $\vec{w}$ is perpendicular to both $\vec{n}$ and $\vec{v}_{\perp}$.
+Remember that the result of a cross product is perpendicular to both vectors used in the operation. Therefore, $\vec{w}$ is perpendicular to both $\vec{n}$ and $\vec{v}_{n\perp}$.
 
 This satisfies our first 2 conditions. But what about the magnitude?
 
@@ -3549,7 +3549,7 @@ $$
 Applying this formula to our vectors:
 
 $$
-    |\vec{n}||\vec{v}_{\perp}|\sin\alpha
+    |\vec{n}||\vec{v}_{n\perp}|\sin\alpha
 $$
 
 We know that our rotation axis is normalized:
@@ -3558,9 +3558,9 @@ $$
     |\vec{n}|=1
 $$
 
-We also know that $\vec{v}_{\perp}$ is perpendicular to $\vec{n}$, which means that the angle between these vectors is $90^\circ$.
+We also know that $\vec{v}_{n\perp}$ is perpendicular to $\vec{n}$, which means that the angle between these vectors is $90^\circ$.
 
-Assuming $\vec{v}_{\perp}$ is not a zero vector:
+Assuming $\vec{v}_{n\perp}$ is not a zero vector:
 
 $$
     \alpha=90^\circ
@@ -3569,7 +3569,7 @@ $$
 Therefore:
 
 $$
-    1\cdot|\vec{v}_{\perp}|\cdot\sin90^\circ
+    1\cdot|\vec{v}_{n\perp}|\cdot\sin90^\circ
 $$
 
 Since:
@@ -3581,7 +3581,7 @@ $$
 We get:
 
 $$
-    \boxed{|\vec{w}|=|\vec{v}_{\perp}|}
+    \boxed{|\vec{w}|=|\vec{v}_{n\perp}|}
 $$
 
 Great! Our newly constructed vector satisfies all 3 conditions.
@@ -3589,14 +3589,14 @@ Great! Our newly constructed vector satisfies all 3 conditions.
 We now have 2 perpendicular vectors of equal magnitude lying in a plane perpendicular to our rotation axis:
 
 $$
-    \vec{v}_{\perp}
+    \vec{v}_{n\perp}
 $$
 
 $$
-    \vec{w}=\vec{n}\times\vec{v}_{\perp}
+    \vec{w}=\vec{n}\times\vec{v}_{n\perp}
 $$
 
-Just keep in mind that the order of the cross product is important. We use $\vec{n}\times\vec{v}{\perp}$ and not $\vec{v}{\perp}\times\vec{n}$ because we want our positive rotation to follow the right-hand rule that we defined in the previous section.
+Just keep in mind that the order of the cross product is important. We use $\vec{n}\times\vec{v}_{n\perp}$ and not $\vec{v}_{n\perp}\times\vec{n}$ because we want our positive rotation to follow the right-hand rule that we defined in the previous section.
 
 #### 5.2.2.2. Performing the Rotation
 
@@ -3613,7 +3613,7 @@ $$
 Instead of using the standard X and Y basis vectors, we can use our newly constructed perpendicular vectors:
 
 $$
-    \vec{v}_{\perp}\cos\theta
+    \vec{v}_{n\perp}\cos\theta
     +
     \vec{w}\sin\theta
 $$
@@ -3621,22 +3621,142 @@ $$
 Since $\vec{w}$ is defined as:
 
 $$
-    \vec{w}=\vec{n}\times\vec{v}_{\perp}
+    \vec{w}=\vec{n}\times\vec{v}_{n\perp}
 $$
 
 We can substitute it into our equation:
 
 $$
-    \vec{v}{\perp}\cos\theta
+    \vec{v}_{n\perp}\cos\theta
     +
-    (\vec{n}\times\vec{v}{\perp})\sin\theta
+    (\vec{n}\times\vec{v}_{n\perp})\sin\theta
 $$
 
 And there we have it!
 
 We have successfully rotated the perpendicular component of our original vector around an arbitrary axis in 3D space.
 
-If $\vec{v}_{\perp}$ happens to be a zero vector, our original vector lies entirely along the rotation axis. In that case, there is nothing to rotate, and the same formula correctly returns a zero perpendicular component.
+If $\vec{v}_{n\perp}$ happens to be a zero vector, our original vector lies entirely along the rotation axis. In that case, there is nothing to rotate, and the same formula correctly returns a zero perpendicular component.
+
+
+### 5.2.3. Reconstructing the Rotated Vector
+
+Now that we know how to rotate the perpendicular component of our original vector, there is only 1 thing left to do — reconstruct our complete rotated vector.
+
+Remember that at the beginning of Section 5.2.1 we decomposed our original vector $\vec{v}$ into 2 separate components:
+
+$$
+    \vec{v}
+    =
+    \vec{v}_{n\parallel}
+    +
+    \vec{v}_{n\perp}
+$$
+
+We also established that when performing a rotation around our rotation axis $\vec{n}$:
+
+- The parallel component $\vec{v}_{n\parallel}$ remains unchanged.
+- The perpendicular component $\vec{v}_{n\perp}$ rotates by an angle $\theta$.
+
+Let's denote our rotated perpendicular component as $\vec{v}_{n\perp}'$.
+
+From our previous section, we already know how to calculate it:
+
+$$
+    \vec{v}_{n\perp}'
+    =
+    \vec{v}_{n\perp}\cos\theta
+    +
+    (\vec{n}\times\vec{v}_{n\perp})\sin\theta
+$$
+
+But keep in mind that this is not yet our complete rotated vector. So far, we have only rotated one of its 2 components.
+
+What about our parallel component?
+
+Since it lies along our rotation axis, its direction and magnitude remain unchanged regardless of the angle by which we perform our rotation.
+
+Therefore:
+
+$$
+    \vec{v}_{n\parallel}'
+    =
+    \vec{v}_{n\parallel}
+$$
+
+Now, remember how we could construct our original vector by adding its parallel and perpendicular components together?
+
+We can apply the exact same principle to construct our rotated vector. The only difference is that instead of using our original perpendicular component, we now use its rotated counterpart.
+
+$$
+    \vec{v}'
+    =
+    \vec{v}_{n\parallel}'
+    +
+    \vec{v}_{n\perp}'
+$$
+
+Since our parallel component remains unchanged:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}_{n\parallel}
+        +
+        \vec{v}_{n\perp}'
+    }
+$$
+
+Since we already know the mathematical expression for our rotated perpendicular component, we can substitute it into our equation:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}_{n\parallel}
+    +
+    \left(
+        \vec{v}_{n\perp}\cos\theta
+        +
+        (\vec{n}\times\vec{v}_{n\perp})\sin\theta
+    \right)
+$$
+
+Removing the unnecessary parentheses, we get:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}_{n\parallel}
+        +
+        \vec{v}_{n\perp}\cos\theta
+        +
+        (\vec{n}\times\vec{v}_{n\perp})\sin\theta
+    }
+$$
+
+Let's take a moment to understand what each of these 3 terms is responsible for:
+
+- $\vec{v}_{n\parallel}$ — preserves the component of our original vector that lies along the rotation axis.
+- $\vec{v}_{n\perp}\cos\theta$ — represents the contribution along our original perpendicular direction.
+- $(\vec{n}\times\vec{v}_{n\perp})\sin\theta$ — represents the contribution along our second perpendicular direction.
+
+And there we have it!
+
+We have successfully constructed a mathematical expression that allows us to rotate any arbitrary 3D vector around any normalized rotation axis by any angle $\theta$.
+
+But there is still one thing that we can improve.
+
+Notice that our current formula requires us to calculate the parallel and perpendicular components of our original vector first.
+
+Wouldn't it be great if we could express our rotation formula using only the 3 pieces of information that we originally started with?
+
+- Our original vector $\vec{v}$.
+- Our normalized rotation axis $\vec{n}$.
+- Our rotation angle $\theta$.
+
+This is exactly what we are going to do in the next section, where we will derive the final form of Rodrigues' rotation formula.
 
 
 # 6. Framebuffer and Viewport
