@@ -3759,6 +3759,581 @@ Wouldn't it be great if we could express our rotation formula using only the 3 p
 This is exactly what we are going to do in the next section, where we will derive the final form of Rodrigues' rotation formula.
 
 
+### 5.2.4. Deriving Rodrigues' Rotation Formula
+
+In our previous section, we successfully reconstructed our rotated vector using the following mathematical expression:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}_{\parallel}
+    +
+    \vec{v}_{\perp}\cos\theta
+    +
+    (\vec{n}\times\vec{v}_{\perp})\sin\theta
+$$
+
+As mentioned before, there is nothing mathematically wrong with our current formula. We could already use it to rotate any arbitrary 3D vector around any normalized rotation axis.
+
+But let's see if we can simplify it so that it would depend only on our original vector $\vec{v}$, our normalized rotation axis $\vec{n}$ and our rotation angle $\theta$.
+
+#### 5.2.4.1. Substituting the Parallel and Perpendicular Components
+
+Remember that in Section 5.2.1 we derived the following mathematical expressions for our parallel and perpendicular components:
+
+$$
+    \begin{aligned}
+        \vec{v}_{\parallel}
+        &=
+        \vec{n}(\vec{n}\cdot\vec{v})
+        \\[8pt]
+        \vec{v}_{\perp}
+        &=
+        \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+    \end{aligned}
+$$
+
+Since we already know how to express both of these components using our original vector and our normalized rotation axis, we can substitute them directly into our rotation formula:
+
+$$
+    \vec{v}'
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+    +
+    \left(
+        \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+    \right)\cos\theta
+    +
+    \left(
+        \vec{n}\times
+        \left(
+            \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+        \right)
+    \right)\sin\theta
+$$
+
+I know that at first glance our formula looks more complicated than the one we started with, but trust me, there are a few interesting mathematical properties that will help us simplify it quite a bit.
+
+Let's simplify our formula piece by piece.
+
+#### 5.2.4.2. Simplifying the Cross Product
+
+Let's first focus on the following part of our rotation formula:
+
+$$
+    \vec{n}\times
+    \left(
+        \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+    \right)
+$$
+
+Remember that the cross product is distributive over vector addition and subtraction.
+
+Mathematically, this means that:
+
+$$
+    \vec{a}\times(\vec{b}-\vec{c})
+    =
+    \vec{a}\times\vec{b}
+    -
+    \vec{a}\times\vec{c}
+$$
+
+Applying this property to our expression:
+
+$$
+    \vec{n}\times
+    \left(
+        \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+    \right)
+    =
+    \vec{n}\times\vec{v}
+    -
+    \vec{n}\times
+    \left(
+        \vec{n}(\vec{n}\cdot\vec{v})
+    \right)
+$$
+
+Now let's take a closer look at the second cross product:
+
+$$
+    \vec{n}\times
+    \left(
+        \vec{n}(\vec{n}\cdot\vec{v})
+    \right)
+$$
+
+Remember that the result of a dot product is a scalar value.
+
+This means that:
+
+$$
+    \vec{n}\cdot\vec{v}
+$$
+
+Is nothing other than a scalar by which we are multiplying our rotation axis $\vec{n}$.
+
+Another useful property of the cross product is that scalar multiplication can be moved outside of the cross product:
+
+$$
+    \vec{a}\times(s\vec{b})
+    =
+    s(\vec{a}\times\vec{b})
+$$
+
+Where $s$ is some arbitrary scalar value.
+
+Applying this property to our expression, we get:
+
+$$
+    \vec{n}\times
+    \left(
+        \vec{n}(\vec{n}\cdot\vec{v})
+    \right)
+    =
+    (\vec{n}\cdot\vec{v})
+    (\vec{n}\times\vec{n})
+$$
+
+Do you notice something interesting here?
+
+We are calculating a cross product between our rotation axis and itself!
+
+Remember the magnitude formula of a cross product:
+
+$$
+    |\vec{a}\times\vec{b}|
+    =
+    |\vec{a}||\vec{b}|\sin\alpha
+$$
+
+Where $\alpha$ is the angle between our 2 vectors.
+
+Since we are calculating a cross product between 2 identical vectors, the angle between them is $0^\circ$.
+
+Therefore:
+
+$$
+    |\vec{n}\times\vec{n}|
+    =
+    |\vec{n}||\vec{n}|\sin0^\circ
+$$
+
+Since:
+
+$$
+    \sin0^\circ=0
+$$
+
+We get:
+
+$$
+    |\vec{n}\times\vec{n}|=0
+$$
+
+And the only vector that has a magnitude of 0 is the zero vector:
+
+$$
+    \boxed{
+        \vec{n}\times\vec{n}=\vec{0}
+    }
+$$
+
+Going back to our expression:
+
+$$
+    (\vec{n}\cdot\vec{v})
+    (\vec{n}\times\vec{n})
+$$
+
+We can now substitute the result of our cross product:
+
+$$
+    (\vec{n}\cdot\vec{v})\vec{0}
+    =
+    \vec{0}
+$$
+
+Since multiplying a zero vector by any scalar value always produces a zero vector.
+
+Now let's go back to the expression that we were originally trying to simplify:
+
+$$
+    \vec{n}\times\vec{v}
+    -
+    (\vec{n}\cdot\vec{v})(\vec{n}\times\vec{n})
+$$
+
+Substituting our result:
+
+$$
+    \vec{n}\times\vec{v}-\vec{0}
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        \vec{n}\times\vec{v}_{\perp}
+        =
+        \vec{n}\times\vec{v}
+    }
+$$
+
+This is quite an interesting result.
+
+It means that when calculating our second perpendicular direction, we do not actually need to calculate the perpendicular component of our original vector first.
+
+Why does this make sense geometrically?
+
+Remember that our original vector $\vec{v}$ consists of 2 components:
+
+$$
+    \vec{v}
+    =
+    \vec{v}_{\parallel}
+    +
+    \vec{v}_{\perp}
+$$
+
+When calculating a cross product between our rotation axis $\vec{n}$ and our original vector $\vec{v}$, the parallel component of our original vector contributes nothing to the result, because it lies along the same axis.
+
+The cross product with the parallel component produces a zero vector, leaving only the contribution from our perpendicular component.
+
+This is why both of these operations produce exactly the same vector:
+
+$$
+    \vec{n}\times\vec{v}_{\perp}
+    =
+    \vec{n}\times\vec{v}
+$$
+
+Great, we can now simplify the cross product part of our rotation formula.
+
+#### 5.2.4.3. Simplifying the Rotation Formula
+
+Let's take our rotation formula again:
+
+$$
+    \vec{v}'
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+    +
+    \left(
+        \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+    \right)\cos\theta
+    +
+    \left(
+        \vec{n}\times
+        \left(
+            \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+        \right)
+    \right)\sin\theta
+$$
+
+Since we just simplified our cross product, we can substitute our result into the rotation formula:
+
+$$
+    \vec{v}'
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+    +
+    \left(
+        \vec{v}-\vec{n}(\vec{n}\cdot\vec{v})
+    \right)\cos\theta
+    +
+    (\vec{n}\times\vec{v})\sin\theta
+$$
+
+Now let's multiply both terms inside our parentheses by $\cos\theta$:
+
+$$
+    \vec{v}'
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+    +
+    \vec{v}\cos\theta
+    -
+    \vec{n}(\vec{n}\cdot\vec{v})\cos\theta
+    +
+    (\vec{n}\times\vec{v})\sin\theta
+$$
+
+Notice that we now have 2 terms that contain the exact same vector projection:
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})
+$$
+
+Let's rearrange our terms so that these 2 terms would be next to each other:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}\cos\theta
+    +
+    (\vec{n}\times\vec{v})\sin\theta
+    +
+    \vec{n}(\vec{n}\cdot\vec{v})
+    -
+    \vec{n}(\vec{n}\cdot\vec{v})\cos\theta
+$$
+
+Let's focus on the last 2 terms:
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})
+    -
+    \vec{n}(\vec{n}\cdot\vec{v})\cos\theta
+$$
+
+Since both terms contain the same vector expression, we can factor it out using the distributive property of scalar multiplication.
+
+Remember that:
+
+$$
+    \vec{a}-\vec{a}s
+    =
+    \vec{a}(1-s)
+$$
+
+Applying the exact same principle to our expression:
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})
+    -
+    \vec{n}(\vec{n}\cdot\vec{v})\cos\theta
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+$$
+
+Substituting this simplified expression back into our rotation formula, we finally get:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}\cos\theta
+        +
+        (\vec{n}\times\vec{v})\sin\theta
+        +
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+    }
+$$
+
+And there we have it!
+
+This is the famous **Rodrigues' rotation formula**.
+
+Given any arbitrary 3D vector $\vec{v}$, any normalized rotation axis $\vec{n}$ and any rotation angle $\theta$, we can now calculate our rotated vector without explicitly decomposing our original vector into its parallel and perpendicular components.
+
+#### 5.2.4.4. Understanding Rodrigues' Rotation Formula
+
+Now that we have derived Rodrigues' rotation formula, I want to spend a little bit of time understanding what each of its 3 terms is actually responsible for.
+
+Remember that our original vector consists of both a parallel and a perpendicular component:
+
+$$
+    \vec{v}
+    =
+    \vec{v}_{\parallel}
+    +
+    \vec{v}_{\perp}
+$$
+
+Let's analyze each of the 3 terms of Rodrigues' rotation formula separately.
+
+**First term:**
+
+$$
+    \vec{v}\cos\theta
+$$
+
+This term scales our entire original vector by $\cos\theta$.
+
+Since our original vector contains both its parallel and perpendicular components, we can also express this term as:
+
+$$
+    \vec{v}\cos\theta
+    =
+    (\vec{v}_{\parallel}+\vec{v}_{\perp})\cos\theta
+$$
+
+Distributing $\cos\theta$:
+
+$$
+    \vec{v}_{\parallel}\cos\theta
+    +
+    \vec{v}_{\perp}\cos\theta
+$$
+
+The perpendicular part of this expression is exactly what we need for our rotation within the perpendicular plane.
+
+But there is a small problem.
+
+We have also scaled our parallel component by $\cos\theta$, even though we know that our parallel component should remain unchanged.
+
+Keep this in mind, because we will solve this problem with our third term.
+
+**Second term:**
+
+$$
+    (\vec{n}\times\vec{v})\sin\theta
+$$
+
+Remember that we previously established that:
+
+$$
+    \vec{n}\times\vec{v}
+    =
+    \vec{n}\times\vec{v}_{\perp}
+$$
+
+Therefore, our second term can also be expressed as:
+
+$$
+    (\vec{n}\times\vec{v}_{\perp})\sin\theta
+$$
+
+This is nothing other than our second perpendicular direction scaled by $\sin\theta$.
+
+Combining the perpendicular contributions of our first and second terms gives us:
+
+$$
+    \vec{v}_{\perp}\cos\theta
+    +
+    (\vec{n}\times\vec{v}_{\perp})\sin\theta
+$$
+
+Which is exactly the formula that we derived in Section 5.2.2 for rotating our perpendicular component.
+
+**Third term:**
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+$$
+
+Remember the mathematical expression for our parallel component:
+
+$$
+    \vec{v}_{\parallel}
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+$$
+
+Therefore, we can rewrite our third term as:
+
+$$
+    \vec{v}_{\parallel}(1-\cos\theta)
+$$
+
+But why do we need to multiply our parallel component by $(1-\cos\theta)$?
+
+Remember that in our first term we accidentally scaled our parallel component by $\cos\theta$.
+
+Because of that, instead of having our original parallel component:
+
+$$
+    \vec{v}_{\parallel}
+$$
+
+We currently have:
+
+$$
+    \vec{v}_{\parallel}\cos\theta
+$$
+
+In order to restore our original parallel component, we need to add the difference between our original and scaled parallel components:
+
+$$
+    \vec{v}_{\parallel}
+    -
+    \vec{v}_{\parallel}\cos\theta
+$$
+
+Factoring out our parallel component:
+
+$$
+    \vec{v}_{\parallel}(1-\cos\theta)
+$$
+
+Which is exactly our third term!
+
+Let's see what happens when we add this correction to the parallel contribution of our first term:
+
+$$
+    \vec{v}_{\parallel}\cos\theta
+    +
+    \vec{v}_{\parallel}(1-\cos\theta)
+$$
+
+Factoring out our parallel component:
+
+$$
+    \vec{v}_{\parallel}
+    \left(
+        \cos\theta+1-\cos\theta
+    \right)
+$$
+
+Since the 2 cosine terms cancel each other out:
+
+$$
+    \vec{v}_{\parallel}(1)
+    =
+    \vec{v}_{\parallel}
+$$
+
+And just like that, our parallel component has been restored to its original value.
+
+Do you see the full picture now?
+
+Even though Rodrigues' rotation formula does not explicitly separate our original vector into its parallel and perpendicular components, it performs the exact same mathematical operations that we derived throughout this entire section.
+
+To summarize:
+
+- The first term provides contributions from both the parallel and perpendicular components scaled by $\cos\theta$.
+- The second term provides the contribution along our second perpendicular direction, scaled by $\sin\theta$.
+- The third term corrects the parallel component so that it remains unchanged.
+
+All 3 terms combined produce our complete rotated vector:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \underbrace{
+            \vec{v}\cos\theta
+        }_{\text{Scaled original vector}}
+        +
+        \underbrace{
+            (\vec{n}\times\vec{v})\sin\theta
+        }_{\text{Second perpendicular contribution}}
+        +
+        \underbrace{
+            \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+        }_{\text{Parallel component correction}}
+    }
+$$
+
+I also want you to notice that in order to derive this formula, we did not need to introduce any new mathematical operations.
+
+All we used was:
+
+- Basic trigonometry.
+- Vector scalar multiplication.
+- Vector addition and subtraction.
+- Dot product.
+- Cross product.
+
+By combining these relatively simple mathematical operations, we managed to construct a formula capable of performing rotations around any arbitrary axis in 3D space.
+
+Understanding this formula will also be really important when we start deriving quaternion rotations, because later on we will mathematically prove that rotating a vector using a quaternion produces exactly the same result as Rodrigues' rotation formula.
+
+But before moving on to quaternion rotations, let's first go through a numerical example to see Rodrigues' rotation formula in action.
+
+
 # 6. Framebuffer and Viewport
 
 In the 1.2.3. section I talked a little bit about GLFW window, OpenGL viewport and OpenGL framebuffer. Here I want to spend a little more time explaining the difference between them, because when finding words to explain their differences I found out that I struggle to do so easily. Because the goal of these lessons is to teach you OpenGL and rendering basics in such a way that even a child could understand I decided that a separate section for this topic is necessary.
