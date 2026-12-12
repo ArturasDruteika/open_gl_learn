@@ -4334,6 +4334,749 @@ Understanding this formula will also be really important when we start deriving 
 But before moving on to quaternion rotations, let's first go through a numerical example to see Rodrigues' rotation formula in action.
 
 
+### 5.2.5. Numerical Example
+
+Now that we have derived Rodrigues' rotation formula and understood what each of its 3 terms is responsible for, let's put our newly acquired knowledge into practice.
+
+Remember that in order to perform a rotation using Rodrigues' rotation formula, we need 3 pieces of information:
+
+- Our original vector $\vec{v}$.
+- Our normalized rotation axis $\vec{n}$.
+- Our rotation angle $\theta$.
+
+Let's say that we want to rotate the following vector:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Around the following rotation axis:
+
+$$
+    \vec{a}=(1,1,1)
+$$
+
+By an angle of:
+
+$$
+    \theta=120^\circ
+$$
+
+I intentionally chose a rotation axis that does not align with any of our standard X, Y or Z axes. After all, one of the greatest advantages of Rodrigues' rotation formula is that it allows us to rotate a vector around any arbitrary axis in 3D space.
+
+#### 5.2.5.1. Normalizing the Rotation Axis
+
+Before applying Rodrigues' rotation formula, remember that our rotation axis must be normalized.
+
+Let's first calculate the magnitude of our rotation axis:
+
+$$
+    |\vec{a}|
+    =
+    \sqrt{1^2+1^2+1^2}
+$$
+
+Which simplifies to:
+
+$$
+    |\vec{a}|=\sqrt{3}
+$$
+
+Now we can normalize our rotation axis by dividing each of its components by its magnitude:
+
+$$
+    \vec{n}
+    =
+    \frac{\vec{a}}{|\vec{a}|}
+$$
+
+Substituting our values:
+
+$$
+    \vec{n}
+    =
+    \frac{(1,1,1)}{\sqrt{3}}
+$$
+
+Therefore, our normalized rotation axis is:
+
+$$
+    \boxed{
+        \vec{n}
+        =
+        \left(
+            \frac{1}{\sqrt{3}},
+            \frac{1}{\sqrt{3}},
+            \frac{1}{\sqrt{3}}
+        \right)
+    }
+$$
+
+#### 5.2.5.2. Calculating the Trigonometric Values
+
+Since our rotation angle is:
+
+$$
+    \theta=120^\circ
+$$
+
+We know that:
+
+$$
+    \cos120^\circ=-\frac{1}{2}
+$$
+
+And:
+
+$$
+    \sin120^\circ=\frac{\sqrt{3}}{2}
+$$
+
+Our third term of Rodrigues' rotation formula also contains the following expression:
+
+$$
+    1-\cos\theta
+$$
+
+Substituting our cosine value:
+
+$$
+    1-\left(-\frac{1}{2}\right)
+    =
+    1+\frac{1}{2}
+    =
+    \frac{3}{2}
+$$
+
+To summarize, we now have:
+
+$$
+    \boxed{
+        \begin{aligned}
+            \cos\theta
+            &=
+            -\frac{1}{2}
+            \\[8pt]
+            \sin\theta
+            &=
+            \frac{\sqrt{3}}{2}
+            \\[8pt]
+            1-\cos\theta
+            &=
+            \frac{3}{2}
+        \end{aligned}
+    }
+$$
+
+Great, we now have all of the information needed to calculate each of the 3 terms of Rodrigues' rotation formula.
+
+Remember our formula:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}\cos\theta
+    +
+    (\vec{n}\times\vec{v})\sin\theta
+    +
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+$$
+
+Instead of substituting all of our values into this formula at once, let's calculate each of its 3 terms separately.
+
+#### 5.2.5.3. Calculating the First Term
+
+Our first term is:
+
+$$
+    \vec{v}\cos\theta
+$$
+
+We already know that:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+And:
+
+$$
+    \cos\theta=-\frac{1}{2}
+$$
+
+Substituting both values into our first term:
+
+$$
+    (1,0,0)\left(-\frac{1}{2}\right)
+$$
+
+Since scalar multiplication is performed component by component:
+
+$$
+    \left(
+        1\cdot\left(-\frac{1}{2}\right),
+        0\cdot\left(-\frac{1}{2}\right),
+        0\cdot\left(-\frac{1}{2}\right)
+    \right)
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        \vec{v}\cos\theta
+        =
+        \left(-\frac{1}{2},0,0\right)
+    }
+$$
+
+Great, we have successfully calculated our first term.
+
+#### 5.2.5.4. Calculating the Second Term
+
+Our second term is:
+
+$$
+    (\vec{n}\times\vec{v})\sin\theta
+$$
+
+Before multiplying anything by $\sin\theta$, we first need to calculate the cross product between our normalized rotation axis and our original vector.
+
+Remember the mathematical definition of a cross product between 2 arbitrary 3D vectors:
+
+$$
+    \vec{a}\times\vec{b}
+    =
+    \begin{pmatrix}
+        a_yb_z-a_zb_y \\
+        a_zb_x-a_xb_z \\
+        a_xb_y-a_yb_x
+    \end{pmatrix}
+$$
+
+In our case, we have:
+
+$$
+    \vec{n}
+    =
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+$$
+
+And:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Substituting our vector components into the cross product formula:
+
+$$
+    \vec{n}\times\vec{v}
+    =
+    \begin{pmatrix}
+        \frac{1}{\sqrt{3}}\cdot0
+        -
+        \frac{1}{\sqrt{3}}\cdot0
+        \\[8pt]
+        \frac{1}{\sqrt{3}}\cdot1
+        -
+        \frac{1}{\sqrt{3}}\cdot0
+        \\[8pt]
+        \frac{1}{\sqrt{3}}\cdot0
+        -
+        \frac{1}{\sqrt{3}}\cdot1
+    \end{pmatrix}
+$$
+
+Which simplifies to:
+
+$$
+    \vec{n}\times\vec{v}
+    =
+    \left(
+        0,
+        \frac{1}{\sqrt{3}},
+        -\frac{1}{\sqrt{3}}
+    \right)
+$$
+
+But keep in mind that we have only calculated the cross product part of our second term. We still need to multiply our resulting vector by $\sin\theta$.
+
+Since:
+
+$$
+    \sin\theta=\frac{\sqrt{3}}{2}
+$$
+
+We get:
+
+$$
+    (\vec{n}\times\vec{v})\sin\theta
+    =
+    \left(
+        0,
+        \frac{1}{\sqrt{3}},
+        -\frac{1}{\sqrt{3}}
+    \right)
+    \frac{\sqrt{3}}{2}
+$$
+
+Performing scalar multiplication:
+
+$$
+    \left(
+        0\cdot\frac{\sqrt{3}}{2},
+        \frac{1}{\sqrt{3}}\cdot\frac{\sqrt{3}}{2},
+        -\frac{1}{\sqrt{3}}\cdot\frac{\sqrt{3}}{2}
+    \right)
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        (\vec{n}\times\vec{v})\sin\theta
+        =
+        \left(
+            0,
+            \frac{1}{2},
+            -\frac{1}{2}
+        \right)
+    }
+$$
+
+Great, 2 terms calculated, only 1 left.
+
+#### 5.2.5.5. Calculating the Third Term
+
+Our third term is:
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+$$
+
+Let's first calculate the dot product between our normalized rotation axis and our original vector.
+
+Remember the mathematical definition of a dot product:
+
+$$
+    \vec{a}\cdot\vec{b}
+    =
+    a_xb_x+a_yb_y+a_zb_z
+$$
+
+Applying this formula to our vectors:
+
+$$
+    \vec{n}\cdot\vec{v}
+    =
+    \frac{1}{\sqrt{3}}\cdot1
+    +
+    \frac{1}{\sqrt{3}}\cdot0
+    +
+    \frac{1}{\sqrt{3}}\cdot0
+$$
+
+Which simplifies to:
+
+$$
+    \vec{n}\cdot\vec{v}
+    =
+    \frac{1}{\sqrt{3}}
+$$
+
+Now that we have calculated our dot product, we can substitute it into our third term.
+
+We also previously calculated that:
+
+$$
+    1-\cos\theta=\frac{3}{2}
+$$
+
+Therefore:
+
+$$
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+    =
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+    \frac{1}{\sqrt{3}}
+    \frac{3}{2}
+$$
+
+Let's first multiply our normalized rotation axis by the result of our dot product:
+
+$$
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+    \frac{1}{\sqrt{3}}
+$$
+
+Which gives us:
+
+$$
+    \left(
+        \frac{1}{3},
+        \frac{1}{3},
+        \frac{1}{3}
+    \right)
+$$
+
+By the way, notice that what we have just calculated is nothing other than the parallel component of our original vector that we discussed in Section 5.2.1.
+
+Now let's multiply this vector by our remaining scalar value:
+
+$$
+    \left(
+        \frac{1}{3},
+        \frac{1}{3},
+        \frac{1}{3}
+    \right)
+    \frac{3}{2}
+$$
+
+Performing scalar multiplication:
+
+$$
+    \left(
+        \frac{1}{3}\cdot\frac{3}{2},
+        \frac{1}{3}\cdot\frac{3}{2},
+        \frac{1}{3}\cdot\frac{3}{2}
+    \right)
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+        =
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2}
+        \right)
+    }
+$$
+
+Great! We have successfully calculated all 3 terms of Rodrigues' rotation formula.
+
+#### 5.2.5.6. Calculating the Rotated Vector
+
+Let's summarize the results of our calculations:
+
+$$
+    \begin{aligned}
+        \vec{v}\cos\theta
+        &=
+        \left(
+            -\frac{1}{2},0,0
+        \right)
+        \\[8pt]
+        (\vec{n}\times\vec{v})\sin\theta
+        &=
+        \left(
+            0,\frac{1}{2},-\frac{1}{2}
+        \right)
+        \\[8pt]
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+        &=
+        \left(
+            \frac{1}{2},\frac{1}{2},\frac{1}{2}
+        \right)
+    \end{aligned}
+$$
+
+Remember that Rodrigues' rotation formula tells us to simply add all 3 of these terms together:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}\cos\theta
+    +
+    (\vec{n}\times\vec{v})\sin\theta
+    +
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+$$
+
+Substituting our calculated vectors:
+
+$$
+    \vec{v}'
+    =
+    \left(
+        -\frac{1}{2},0,0
+    \right)
+    +
+    \left(
+        0,\frac{1}{2},-\frac{1}{2}
+    \right)
+    +
+    \left(
+        \frac{1}{2},\frac{1}{2},\frac{1}{2}
+    \right)
+$$
+
+Since vector addition is performed component by component:
+
+$$
+    \vec{v}'
+    =
+    \left(
+        -\frac{1}{2}+0+\frac{1}{2},
+        0+\frac{1}{2}+\frac{1}{2},
+        0-\frac{1}{2}+\frac{1}{2}
+    \right)
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        \vec{v}'=(0,1,0)
+    }
+$$
+
+And there we have it!
+
+We have successfully rotated our original vector:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Around the normalized rotation axis:
+
+$$
+    \vec{n}
+    =
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+$$
+
+By an angle of $120^\circ$, producing the following rotated vector:
+
+$$
+    \vec{v}'=(0,1,0)
+$$
+
+What is interesting about this particular example is that we started with a vector pointing along our positive X axis and ended up with a vector pointing along our positive Y axis, even though we did not perform a rotation around our Z axis.
+
+This demonstrates that there can be different rotation axes and rotation angles that transform a given vector into the exact same resulting vector.
+
+Just keep in mind that producing the same resulting vector does not necessarily mean that those rotations themselves are equivalent. If we applied those rotations to another vector, we could get completely different results.
+
+#### 5.2.5.7. Verifying Our Result
+
+Before moving forward, let's verify a couple of geometrical properties of our rotated vector.
+
+Remember that when performing a rotation around an axis:
+
+- The magnitude of our original vector must remain unchanged.
+- The parallel component of our original vector must remain unchanged.
+
+Let's check both of these properties.
+
+**1. Preservation of vector magnitude**
+
+Our original vector was:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Calculating its magnitude:
+
+$$
+    |\vec{v}|
+    =
+    \sqrt{1^2+0^2+0^2}
+    =
+    1
+$$
+
+Our rotated vector is:
+
+$$
+    \vec{v}'=(0,1,0)
+$$
+
+Calculating its magnitude:
+
+$$
+    |\vec{v}'|
+    =
+    \sqrt{0^2+1^2+0^2}
+    =
+    1
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        |\vec{v}'|=|\vec{v}|
+    }
+$$
+
+Great, the magnitude of our original vector has been preserved.
+
+**2. Preservation of the Parallel Component**
+
+Remember that we can calculate the parallel component of any vector using the following formula:
+
+$$
+    \vec{v}_{\parallel}
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+$$
+
+Let's first calculate the scalar projection of our original vector onto our normalized rotation axis:
+
+$$
+    \vec{n}\cdot\vec{v}
+    =
+    \frac{1}{\sqrt{3}}\cdot1
+    +
+    \frac{1}{\sqrt{3}}\cdot0
+    +
+    \frac{1}{\sqrt{3}}\cdot0
+$$
+
+Which gives us:
+
+$$
+    \vec{n}\cdot\vec{v}
+    =
+    \frac{1}{\sqrt{3}}
+$$
+
+Now let's calculate the scalar projection of our rotated vector onto the exact same normalized rotation axis:
+
+$$
+    \vec{n}\cdot\vec{v}'
+    =
+    \frac{1}{\sqrt{3}}\cdot0
+    +
+    \frac{1}{\sqrt{3}}\cdot1
+    +
+    \frac{1}{\sqrt{3}}\cdot0
+$$
+
+Which also gives us:
+
+$$
+    \vec{n}\cdot\vec{v}'
+    =
+    \frac{1}{\sqrt{3}}
+$$
+
+Notice that both scalar projections are identical:
+
+$$
+    \vec{n}\cdot\vec{v}
+    =
+    \vec{n}\cdot\vec{v}'
+$$
+
+Since both parallel components are constructed by multiplying the exact same normalized rotation axis by their respective scalar projections, we can conclude that:
+
+$$
+    \vec{v}_{\parallel}
+    =
+    \vec{n}(\vec{n}\cdot\vec{v})
+    =
+    \left(
+        \frac{1}{3},
+        \frac{1}{3},
+        \frac{1}{3}
+    \right)
+$$
+
+And:
+
+$$
+    \vec{v}_{\parallel}'
+    =
+    \vec{n}(\vec{n}\cdot\vec{v}')
+    =
+    \left(
+        \frac{1}{3},
+        \frac{1}{3},
+        \frac{1}{3}
+    \right)
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        \vec{v}_{\parallel}'
+        =
+        \vec{v}_{\parallel}
+    }
+$$
+
+Great, we have confirmed that both the magnitude and the parallel component of our original vector remained unchanged, just as we would expect when performing a rotation around an axis.
+
+Keep in mind that these 2 properties alone do not prove that we rotated our vector by the correct angle or in the correct direction. They are simply useful geometrical properties that our resulting vector must satisfy.
+
+#### 5.2.5.8. Summary
+
+Throughout this entire section, we learned how to:
+
+- Decompose a 3D vector into its parallel and perpendicular components relative to an arbitrary rotation axis.
+- Reduce a 3D rotation problem to a 2D rotation problem.
+- Construct a second perpendicular direction using the cross product.
+- Rotate the perpendicular component of a vector.
+- Reconstruct the complete rotated vector.
+- Derive Rodrigues' rotation formula.
+- Apply Rodrigues' rotation formula to an actual numerical example.
+
+And all of this gave us the following mathematical tool:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}\cos\theta
+        +
+        (\vec{n}\times\vec{v})\sin\theta
+        +
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+    }
+$$
+
+But you might be asking yourself a question at this point.
+
+If we already have a mathematical formula that allows us to rotate any arbitrary 3D vector around any arbitrary normalized rotation axis, why do we even need quaternions?
+
+The thing is that Rodrigues' rotation formula gives us a way to rotate a vector around an axis by a given angle. But in our interactive camera, we will also need a convenient way to represent, store and continuously combine rotations as the user moves their mouse.
+
+Unit quaternions provide us with exactly that.
+
+What is even more interesting is that quaternion rotations are not based on some completely unrelated geometrical principle.
+
+As we will see in the upcoming sections, rotating a vector using a unit quaternion is mathematically equivalent to rotating it using Rodrigues' rotation formula.
+
+And this is the main reason why we spent so much time deriving and understanding Rodrigues' rotation formula before introducing quaternion rotations.
+
+But before we can rotate a 3D vector using quaternions, we first need to understand how a regular 3D vector can be represented as a quaternion.
+
+
 # 6. Framebuffer and Viewport
 
 In the 1.2.3. section I talked a little bit about GLFW window, OpenGL viewport and OpenGL framebuffer. Here I want to spend a little more time explaining the difference between them, because when finding words to explain their differences I found out that I struggle to do so easily. Because the goal of these lessons is to teach you OpenGL and rendering basics in such a way that even a child could understand I decided that a separate section for this topic is necessary.
