@@ -5077,6 +5077,358 @@ And this is the main reason why we spent so much time deriving and understanding
 But before we can rotate a 3D vector using quaternions, we first need to understand how a regular 3D vector can be represented as a quaternion.
 
 
+## 5.3. Representing a 3D Vector as a Quaternion
+
+In the previous section, we learned how to rotate an arbitrary 3D vector around an arbitrary normalized rotation axis using Rodrigues' rotation formula. But since our goal is to perform rotations using quaternions, we first have to solve a small problem.
+
+Remember that an ordinary 3D vector contains 3 numerical components, while a quaternion contains 4 numerical components. So how can we represent a 3D vector using a quaternion?
+
+Remember from [Section 4.3.](#43-introducing-quaternions) that a quaternion can be represented as:
+
+$$
+    q=w+xi+yj+zk
+$$
+
+Or, using our scalar-vector notation:
+
+$$
+    q=(w,\vec{v})
+$$
+
+Where:
+
+$$
+    \vec{v}=(x,y,z)
+$$
+
+Notice something interesting about this representation.
+
+A quaternion already contains all 3 numerical components that are needed to represent an ordinary 3D vector. The only additional component that a quaternion has is its scalar component $w$.
+
+Let's say that we have an arbitrary 3D vector:
+
+$$
+    \vec{v}=(v_x,v_y,v_z)
+$$
+
+We can place each of its components into the corresponding imaginary component of a quaternion:
+
+$$
+    p=w+v_xi+v_yj+v_zk
+$$
+
+But what value should we assign to our scalar component $w$?
+
+Since our original 3D vector does not contain a scalar component, we simply set it to zero:
+
+$$
+    w=0
+$$
+
+Therefore, our quaternion becomes:
+
+$$
+    \boxed{
+        p=0+v_xi+v_yj+v_zk
+    }
+$$
+
+Or, using our scalar-vector notation:
+
+$$
+    \boxed{
+        p=(0,\vec{v})
+    }
+$$
+
+If we write out all 4 of its numerical components, we get:
+
+$$
+    \boxed{
+        p=(0,v_x,v_y,v_z)
+    }
+$$
+
+A quaternion whose scalar component is equal to zero is called a **pure quaternion** (or a purely imaginary quaternion).
+
+And this is how we are going to represent ordinary 3D vectors when performing quaternion rotations.
+
+
+### 5.3.1. Numerical Example
+
+Let's say that we have the following arbitrary 3D vector:
+
+$$
+    \vec{v}=(2,3,4)
+$$
+
+In order to represent this vector as a quaternion, we simply assign each of its 3 components to the corresponding imaginary component of our quaternion and set its scalar component to zero.
+
+Therefore:
+
+$$
+    p=0+2i+3j+4k
+$$
+
+Which can also be written as:
+
+$$
+    \boxed{
+        p=(0,2,3,4)
+    }
+$$
+
+Simple enough, right?
+
+Notice that we have not performed any mathematical transformation on the original vector's components. We have simply changed the way we represent our original vector.
+
+Our conversion can be visualized like this:
+
+        3D VECTOR                 PURE QUATERNION
+
+                                   w   x   y   z
+        (2, 3, 4)   ---------->   (0,  2,  3,  4)
+                                   ^   ^   ^   ^
+                                   |   |   |   |
+                                   |   Original vector
+                                   |
+                                   Scalar component
+
+Also, since we have not changed any of our original vector's components, we can easily perform the opposite conversion.
+
+Given our pure quaternion:
+
+$$
+    p=(0,2,3,4)
+$$
+
+We simply extract its 3 imaginary components:
+
+$$
+    \boxed{
+        \vec{v}=(2,3,4)
+    }
+$$
+
+So converting between a regular 3D vector and its pure quaternion representation does not cause us to lose any information about our original vector.
+
+
+### 5.3.2. Magnitude of a Pure Quaternion
+
+Before moving forward, let's verify an important property of this representation.
+
+Does representing a 3D vector as a pure quaternion change its magnitude?
+
+Remember that we can calculate the magnitude of an arbitrary 3D vector using the following formula:
+
+$$
+    |\vec{v}|
+    =
+    \sqrt{v_x^2+v_y^2+v_z^2}
+$$
+
+And from [Section 4.4.](#44-quaternion-magnitude), we know that we can calculate the magnitude of a quaternion using the following formula:
+
+$$
+    |p|
+    =
+    \sqrt{w^2+x^2+y^2+z^2}
+$$
+
+But since our pure quaternion is constructed using the components of our original 3D vector:
+
+$$
+    p=(0,v_x,v_y,v_z)
+$$
+
+We can substitute its components into our quaternion magnitude formula:
+
+$$
+    |p|
+    =
+    \sqrt{0^2+v_x^2+v_y^2+v_z^2}
+$$
+
+Since:
+
+$$
+    0^2=0
+$$
+
+Our formula simplifies to:
+
+$$
+    |p|
+    =
+    \sqrt{v_x^2+v_y^2+v_z^2}
+$$
+
+But notice that this is exactly the same formula that we use to calculate the magnitude of our original 3D vector.
+
+Therefore:
+
+$$
+    \boxed{
+        |p|=|\vec{v}|
+    }
+$$
+
+Great! We have just mathematically proven that representing a 3D vector as a pure quaternion does not change its magnitude.
+
+Let's verify this using our previous numerical example.
+
+Our original vector was:
+
+$$
+    \vec{v}=(2,3,4)
+$$
+
+Calculating its magnitude:
+
+$$
+    |\vec{v}|
+    =
+    \sqrt{2^2+3^2+4^2}
+    =
+    \sqrt{29}
+$$
+
+Our pure quaternion was:
+
+$$
+    p=(0,2,3,4)
+$$
+
+Calculating its magnitude:
+
+$$
+    |p|
+    =
+    \sqrt{0^2+2^2+3^2+4^2}
+    =
+    \sqrt{29}
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        |p|=|\vec{v}|=\sqrt{29}
+    }
+$$
+
+
+### 5.3.3. Do We Need to Normalize a Pure Quaternion?
+
+Remember how earlier I mentioned that when working with quaternion rotations, we want to work with unit quaternions? Looking at our previous example, you might be asking yourself a question:
+
+**Should we normalize our pure quaternion before performing a rotation?** The answer is no.
+
+This is where we need to understand the difference between 2 quaternions that we will be working with:
+
+- A pure quaternion $p$, which represents the 3D vector that we want to rotate.
+- A rotation quaternion $q$, which represents the rotation that we want to perform.
+
+Even though both of them are quaternions, they serve completely different purposes.
+
+Our rotation quaternion must satisfy the following condition:
+
+$$
+    |q|=1
+$$
+
+But our pure quaternion must preserve the magnitude of our original vector:
+
+$$
+    |p|=|\vec{v}|
+$$
+
+If we normalized our pure quaternion, we would essentially be normalizing our original 3D vector.
+
+For example, our previous pure quaternion was:
+
+$$
+    p=(0,2,3,4)
+$$
+
+If we normalized it, we would get:
+
+$$
+    \hat{p}
+    =
+    \left(
+        0,
+        \frac{2}{\sqrt{29}},
+        \frac{3}{\sqrt{29}},
+        \frac{4}{\sqrt{29}}
+    \right)
+$$
+
+And if we converted this normalized pure quaternion back into a 3D vector, we would get:
+
+$$
+    \hat{\vec{v}}
+    =
+    \left(
+        \frac{2}{\sqrt{29}},
+        \frac{3}{\sqrt{29}},
+        \frac{4}{\sqrt{29}}
+    \right)
+$$
+
+Notice that our resulting vector would still point in the same direction as our original vector, but its magnitude would now be equal to 1 instead of $\sqrt{29}$.
+
+We would have changed the length of our original vector without even performing a rotation!
+
+Remember what we learned in the previous section: performing a rotation must preserve the magnitude of the original vector.
+
+So unless we intentionally want to normalize our original vector, we should not normalize its pure quaternion representation.
+
+
+### 5.3.4. Summary
+
+Throughout this section, we learned that an arbitrary 3D vector:
+
+$$
+    \vec{v}=(v_x,v_y,v_z)
+$$
+
+Can be represented as a pure quaternion:
+
+$$
+    \boxed{
+        p=(0,\vec{v})=(0,v_x,v_y,v_z)
+    }
+$$
+
+We also learned that:
+
+- A pure quaternion has a scalar component equal to zero.
+- Its 3 imaginary components represent the components of our original 3D vector.
+- Converting a 3D vector into a pure quaternion does not change its magnitude.
+- A pure quaternion does not necessarily have to be a unit quaternion.
+- A pure quaternion representing a vector and a unit quaternion representing a rotation serve different purposes.
+
+So far, we have solved only one part of our problem.
+
+We now know how to represent the vector that we want to rotate using a quaternion:
+
+$$
+    p=(0,\vec{v})
+$$
+
+But remember from Section 5.1. that in order to describe a 3D rotation, we need 2 pieces of information:
+
+- A normalized rotation axis $\vec{n}$.
+- A rotation angle $\theta$.
+
+So naturally, our next question is:
+
+**How can we represent both a rotation axis and a rotation angle using a single quaternion?**
+
+And this is exactly what we are going to learn in the next section.
+
+
 # 6. Framebuffer and Viewport
 
 In the 1.2.3. section I talked a little bit about GLFW window, OpenGL viewport and OpenGL framebuffer. Here I want to spend a little more time explaining the difference between them, because when finding words to explain their differences I found out that I struggle to do so easily. Because the goal of these lessons is to teach you OpenGL and rendering basics in such a way that even a child could understand I decided that a separate section for this topic is necessary.
