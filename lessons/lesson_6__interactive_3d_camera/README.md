@@ -5429,6 +5429,317 @@ So naturally, our next question is:
 And this is exactly what we are going to learn in the next section.
 
 
+## 5.4. Constructing a Rotation Quaternion
+
+In the previous section, we learned how to represent an arbitrary 3D vector as a pure quaternion:
+
+$$
+    p=(0,\vec{v})
+$$
+
+So we now know how to represent the vector that we want to rotate using a quaternion.
+
+But we still do not know how to represent the rotation itself using a quaternion.
+
+Remember from [Section 5.1.](#51-axis-angle-representation) that in order to describe an arbitrary 3D rotation, we need 2 pieces of information:
+
+- A normalized rotation axis $\vec{n}$.
+- A rotation angle $\theta$.
+
+Our normalized rotation axis contains 3 numerical components:
+
+$$
+    \vec{n}=(n_x,n_y,n_z)
+$$
+
+And our rotation angle is represented using a single scalar value:
+
+$$
+    \theta
+$$
+
+So, in total, we have 4 numerical values that describe our rotation.
+
+Now remember that a quaternion also contains 4 numerical components:
+
+$$
+    q=w+xi+yj+zk
+$$
+
+You might be thinking that we could simply assign our rotation angle to the scalar component of our quaternion and the components of our normalized rotation axis to its imaginary components:
+
+$$
+    q=\theta+n_xi+n_yj+n_zk
+$$
+
+Although this would allow us to store all of the information about our rotation, it would not give us a quaternion that can directly be used to perform that rotation using quaternion multiplication.
+
+Remember from [Section 4.5.](#45-unit-quaternions) that when representing rotations using quaternions, we want to work with unit quaternions.
+
+Meaning that our rotation quaternion must satisfy the following condition:
+
+$$
+    |q|=1
+$$
+
+Or, if we expand this condition:
+
+$$
+    w^2+x^2+y^2+z^2=1
+$$
+
+But if we were to calculate the magnitude of our previously constructed quaternion:
+
+$$
+    q=\theta+n_xi+n_yj+n_zk
+$$
+
+We would get:
+
+$$
+    |q|
+    =
+    \sqrt{\theta^2+n_x^2+n_y^2+n_z^2}
+$$
+
+Since our rotation axis is normalized:
+
+$$
+    n_x^2+n_y^2+n_z^2=1
+$$
+
+Our quaternion magnitude simplifies to:
+
+$$
+    |q|=\sqrt{\theta^2+1}
+$$
+
+Notice that our quaternion would only have a magnitude equal to 1 when our rotation angle is equal to zero.
+
+So simply placing our rotation angle and rotation axis into the components of a quaternion is not enough.
+
+Instead, a rotation quaternion is constructed using the following formula:
+
+$$
+    \boxed{
+        q=
+        \cos\frac{\theta}{2}
+        +
+        n_x\sin\frac{\theta}{2}i
+        +
+        n_y\sin\frac{\theta}{2}j
+        +
+        n_z\sin\frac{\theta}{2}k
+    }
+$$
+
+Or, using our scalar-vector notation:
+
+$$
+    \boxed{
+        q=
+        \left(
+            \cos\frac{\theta}{2},
+            \vec{n}\sin\frac{\theta}{2}
+        \right)
+    }
+$$
+
+Where:
+
+- $\theta$ is our desired rotation angle.
+- $\vec{n}$ is our normalized rotation axis.
+- $\cos\frac{\theta}{2}$ is the scalar component of our rotation quaternion.
+- $\vec{n}\sin\frac{\theta}{2}$ is the vector component of our rotation quaternion.
+
+If we write out all 4 numerical components of our rotation quaternion, we get:
+
+$$
+    \boxed{
+        q=
+        \left(
+            \cos\frac{\theta}{2},
+            n_x\sin\frac{\theta}{2},
+            n_y\sin\frac{\theta}{2},
+            n_z\sin\frac{\theta}{2}
+        \right)
+    }
+$$
+
+Now, there are probably 2 questions that come to your mind:
+
+- Why are we using sine and cosine functions to construct our rotation quaternion?
+- Why are we dividing our rotation angle by 2?
+
+We will answer both of these questions throughout the upcoming sections.
+
+But for now, let's first understand the geometrical meaning behind this mathematical representation.
+
+
+### 5.4.1. Geometric Interpretation of a Rotation Quaternion
+
+Before trying to understand all 4 components of a rotation quaternion at once, let's simplify our problem by going back to something that we are already familiar with: a unit circle.
+
+Remember that a unit circle is a circle whose radius is equal to 1.
+
+Any point on a unit circle can be represented using the following 2 numerical components:
+
+$$
+    x=\cos\alpha
+$$
+
+And:
+
+$$
+    y=\sin\alpha
+$$
+
+Where $\alpha$ represents the angle measured counterclockwise from the positive X axis.
+
+Therefore, the position of any point on our unit circle can be represented as:
+
+$$
+    (\cos\alpha,\sin\alpha)
+$$
+
+If we were to calculate the distance between that point and the origin of our coordinate system, we would get:
+
+$$
+    \sqrt{\cos^2\alpha+\sin^2\alpha}
+$$
+
+Remember one of the fundamental trigonometric identities:
+
+$$
+    \boxed{
+        \cos^2\alpha+\sin^2\alpha=1
+    }
+$$
+
+Therefore:
+
+$$
+    \sqrt{\cos^2\alpha+\sin^2\alpha}
+    =
+    \sqrt{1}
+    =
+    1
+$$
+
+Notice that no matter what angle $\alpha$ we choose, the distance between our point and the origin will always be equal to 1.
+
+This is exactly the mathematical property that we want our rotation quaternion to have.
+
+
+#### 5.4.1.1. From a Unit Circle to a Quaternion
+
+Remember that we can represent an arbitrary quaternion using a scalar component and a vector component:
+
+$$
+    q=(w,\vec{u})
+$$
+
+Let's use $\vec{u}$ to represent the vector component of our quaternion so that we do not confuse it with our original 3D vector $\vec{v}$ that we want to rotate.
+
+Our quaternion magnitude can be written as:
+
+$$
+    |q|
+    =
+    \sqrt{w^2+|\vec{u}|^2}
+$$
+
+But since we want our rotation quaternion to be a unit quaternion:
+
+$$
+    |q|=1
+$$
+
+We need to satisfy the following condition:
+
+$$
+    w^2+|\vec{u}|^2=1
+$$
+
+Notice how similar this equation is to our trigonometric identity:
+
+$$
+    \cos^2\alpha+\sin^2\alpha=1
+$$
+
+So what if we assigned the scalar component of our quaternion to be:
+
+$$
+    w=\cos\alpha
+$$
+
+And constructed our vector component using:
+
+$$
+    \vec{u}=\vec{n}\sin\alpha
+$$
+
+Where $\vec{n}$ is our normalized rotation axis.
+
+Since our rotation axis is a unit vector:
+
+$$
+    |\vec{n}|=1
+$$
+
+Multiplying it by $\sin\alpha$ produces a vector whose magnitude is:
+
+$$
+    |\vec{u}|=|\sin\alpha|
+$$
+
+This gives us the following quaternion:
+
+$$
+    q=(\cos\alpha,\vec{n}\sin\alpha)
+$$
+
+We can also represent this quaternion using its imaginary units:
+
+$$
+    q=
+    \cos\alpha
+    +
+    (n_xi+n_yj+n_zk)\sin\alpha
+$$
+
+Notice what we have just done.
+
+Instead of having 2 ordinary coordinate axes like we had in our unit circle, we now have:
+
+- A real axis represented by the real component of a quaternion.
+- An imaginary direction represented by our normalized rotation axis.
+
+For a fixed rotation axis $\vec{n}$, our quaternion moves along a unit circle inside a 2D plane of the 4D quaternion space as we change $\alpha$.
+
+This can be visualized like this:
+
+          Imaginary direction (n)
+                    ^
+                    |
+                    |        * q
+                    |      / |
+                    |    /   |
+          sin(alpha)|  /     |
+                    |/ alpha |
+    ----------------+--------+----------> Real axis
+                    0    cos(alpha)
+
+Keep in mind that this is not a circle in our ordinary physical 3D space. It is a circle in quaternion space.
+
+The real component tells us how much of our quaternion lies along the real axis, while the imaginary component tells us how much lies along our chosen imaginary direction.
+
+Together, these 2 components construct a quaternion whose magnitude remains equal to 1.
+
+
+
+
+
 # 6. Framebuffer and Viewport
 
 In the 1.2.3. section I talked a little bit about GLFW window, OpenGL viewport and OpenGL framebuffer. Here I want to spend a little more time explaining the difference between them, because when finding words to explain their differences I found out that I struggle to do so easily. Because the goal of these lessons is to teach you OpenGL and rendering basics in such a way that even a child could understand I decided that a separate section for this topic is necessary.
