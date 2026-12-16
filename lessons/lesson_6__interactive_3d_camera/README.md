@@ -5736,6 +5736,613 @@ The real component tells us how much of our quaternion lies along the real axis,
 
 Together, these 2 components construct a quaternion whose magnitude remains equal to 1.
 
+At this point, keep in mind that our angle $\alpha$ represents an angle in quaternion space, not necessarily the actual rotation angle in our physical 3D space.
+
+So far, we have only established that a quaternion constructed using:
+
+$$
+    q=(\cos\alpha,\vec{n}\sin\alpha)
+$$
+
+Has a magnitude equal to 1 for any angle $\alpha$.
+
+However, we have not yet established the mathematical relationship between our quaternion angle $\alpha$ and our desired 3D rotation angle $\theta$.
+
+As we will mathematically prove in Section 5.5, the quaternion rotation operation produces a physical rotation angle that is twice our quaternion angle:
+
+$$
+    \theta=2\alpha
+$$
+
+Which is why we use:
+
+$$
+    \alpha=\frac{\theta}{2}
+$$
+
+For now, just keep this relationship in mind. We will derive it mathematically once we learn how to actually rotate a vector using a quaternion.
+
+
+#### 5.4.1.2. Proving That a Rotation Quaternion Is a Unit Quaternion
+
+Let's now mathematically prove that the rotation quaternion formula that we introduced earlier always produces a unit quaternion, regardless of our chosen rotation angle, as long as our rotation axis is normalized.
+
+Remember our rotation quaternion:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        n_x\sin\frac{\theta}{2},
+        n_y\sin\frac{\theta}{2},
+        n_z\sin\frac{\theta}{2}
+    \right)
+$$
+
+Remember the mathematical definition of a quaternion magnitude:
+
+$$
+    |q|=\sqrt{w^2+x^2+y^2+z^2}
+$$
+
+Substituting all 4 components of our rotation quaternion into this formula:
+
+$$
+    |q|
+    =
+    \sqrt{
+        \cos^2\frac{\theta}{2}
+        +
+        n_x^2\sin^2\frac{\theta}{2}
+        +
+        n_y^2\sin^2\frac{\theta}{2}
+        +
+        n_z^2\sin^2\frac{\theta}{2}
+    }
+$$
+
+Notice that all 3 imaginary components contain the exact same trigonometric term:
+
+$$
+    \sin^2\frac{\theta}{2}
+$$
+
+Therefore, we can factor it out:
+
+$$
+    |q|
+    =
+    \sqrt{
+        \cos^2\frac{\theta}{2}
+        +
+        \sin^2\frac{\theta}{2}
+        (n_x^2+n_y^2+n_z^2)
+    }
+$$
+
+Remember that our rotation axis is normalized:
+
+$$
+    |\vec{n}|=1
+$$
+
+Which means that:
+
+$$
+    \sqrt{n_x^2+n_y^2+n_z^2}=1
+$$
+
+Squaring both sides of our equation:
+
+$$
+    n_x^2+n_y^2+n_z^2=1
+$$
+
+Substituting this value into our quaternion magnitude formula:
+
+$$
+    |q|
+    =
+    \sqrt{
+        \cos^2\frac{\theta}{2}
+        +
+        \sin^2\frac{\theta}{2}\cdot1
+    }
+$$
+
+Which simplifies to:
+
+$$
+    |q|
+    =
+    \sqrt{
+        \cos^2\frac{\theta}{2}
+        +
+        \sin^2\frac{\theta}{2}
+    }
+$$
+
+And using our fundamental trigonometric identity:
+
+$$
+    \cos^2\frac{\theta}{2}
+    +
+    \sin^2\frac{\theta}{2}
+    =
+    1
+$$
+
+We get:
+
+$$
+    |q|=\sqrt{1}
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        |q|=1
+    }
+$$
+
+Great! We have just mathematically proven that our rotation quaternion construction formula produces a unit quaternion.
+
+Now you should also understand why it was so important to normalize our rotation axis before constructing our rotation quaternion.
+
+If our rotation axis was not normalized, we could not guarantee that:
+
+$$
+    n_x^2+n_y^2+n_z^2=1
+$$
+
+And consequently, we could not guarantee that our resulting quaternion would have a magnitude equal to 1.
+
+
+#### 5.4.1.3. Understanding the Scalar and Vector Components
+
+Let's spend a little more time understanding what each part of our rotation quaternion actually represents.
+
+Remember our rotation quaternion:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Notice that the information about our rotation angle is present in both the scalar and vector components of our quaternion.
+
+However, the information about our rotation axis is present only in its vector component.
+
+Let's analyze a couple of rotation angles to understand how changing the rotation angle affects these 2 components.
+
+For all of the following examples, let's use the positive Z axis as our normalized rotation axis:
+
+$$
+    \vec{n}=(0,0,1)
+$$
+
+**1. Rotation by 0 degrees**
+
+Our rotation angle is:
+
+$$
+    \theta=0^\circ
+$$
+
+Therefore, our half-angle is:
+
+$$
+    \frac{\theta}{2}=0^\circ
+$$
+
+We know that:
+
+$$
+    \cos 0^\circ=1
+$$
+
+And:
+
+$$
+    \sin 0^\circ=0
+$$
+
+Substituting these values into our rotation quaternion formula:
+
+$$
+    q=(1,\vec{n}\cdot0)
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        q=(1,0,0,0)
+    }
+$$
+
+Notice that our quaternion contains only a real component.
+
+This quaternion represents no rotation and is called the **identity quaternion**.
+
+You can think about an identity quaternion similarly to how we think about an identity matrix.
+
+Just like multiplying a matrix by an identity matrix does not change it, multiplying a quaternion by the identity quaternion does not change it.
+
+Also, notice that when our rotation angle is equal to zero, it does not matter which rotation axis we specify.
+
+After all, rotating something by $0^\circ$ around any axis will produce the exact same result.
+
+
+**2. Rotation by 90 degrees**
+
+Our rotation angle is:
+
+$$
+    \theta=90^\circ
+$$
+
+Therefore:
+
+$$
+    \frac{\theta}{2}=45^\circ
+$$
+
+We know that:
+
+$$
+    \cos45^\circ=\frac{\sqrt{2}}{2}
+$$
+
+And:
+
+$$
+    \sin45^\circ=\frac{\sqrt{2}}{2}
+$$
+
+Substituting these values into our rotation quaternion formula:
+
+$$
+    q=
+    \left(
+        \frac{\sqrt{2}}{2},
+        (0,0,1)\frac{\sqrt{2}}{2}
+    \right)
+$$
+
+Performing scalar multiplication:
+
+$$
+    \boxed{
+        q=
+        \left(
+            \frac{\sqrt{2}}{2},
+            0,
+            0,
+            \frac{\sqrt{2}}{2}
+        \right)
+    }
+$$
+
+Notice that our rotation quaternion now contains both a non-zero real component and a non-zero imaginary component.
+
+Also, its real component and the magnitude of its vector component are equal.
+
+
+**3. Rotation by 180 degrees**
+
+Our rotation angle is:
+
+$$
+    \theta=180^\circ
+$$
+
+Therefore:
+
+$$
+    \frac{\theta}{2}=90^\circ
+$$
+
+We know that:
+
+$$
+    \cos90^\circ=0
+$$
+
+And:
+
+$$
+    \sin90^\circ=1
+$$
+
+Substituting these values into our rotation quaternion formula:
+
+$$
+    q=(0,(0,0,1)\cdot1)
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        q=(0,0,0,1)
+    }
+$$
+
+Notice something interesting.
+
+Our rotation quaternion now has a scalar component equal to zero, meaning that it is also a pure quaternion.
+
+But remember that this does not mean that it represents the 3D vector that we want to rotate.
+
+In this particular situation, our pure unit quaternion represents a $180^\circ$ rotation around our positive Z axis.
+
+This is why we have to understand the purpose of each quaternion that we are working with, rather than trying to determine its purpose solely by looking at its numerical components.
+
+Let's summarize all 3 of our examples:
+
+| Rotation angle | Scalar component | Vector component |
+|---|---|---|
+| $0^\circ$ | $1$ | $(0,0,0)$ |
+| $90^\circ$ | $\frac{\sqrt{2}}{2}$ | $(0,0,\frac{\sqrt{2}}{2})$ |
+| $180^\circ$ | $0$ | $(0,0,1)$ |
+
+Notice how, as our rotation angle increases from $0^\circ$ to $180^\circ$, the scalar component decreases while the magnitude of the vector component increases.
+
+Yet throughout this entire process, the magnitude of our rotation quaternion remains equal to 1.
+
+
+#### 5.4.1.4. Numerical Example
+
+Now that we understand how a rotation quaternion is constructed, let's construct one using an arbitrary rotation axis.
+
+Remember our numerical example from [Section 5.2.5.](#525-numerical-example), where we rotated the following vector:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Around the following rotation axis:
+
+$$
+    \vec{a}=(1,1,1)
+$$
+
+By an angle of:
+
+$$
+    \theta=120^\circ
+$$
+
+Let's construct a quaternion that represents this exact same rotation.
+
+First of all, we need to normalize our rotation axis.
+
+We have already performed this calculation in our previous numerical example, so we know that:
+
+$$
+    \vec{n}
+    =
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+$$
+
+Next, we need to calculate half of our desired rotation angle:
+
+$$
+    \frac{\theta}{2}
+    =
+    \frac{120^\circ}{2}
+    =
+    60^\circ
+$$
+
+Now we need to calculate our sine and cosine values.
+
+We know that:
+
+$$
+    \cos60^\circ=\frac{1}{2}
+$$
+
+And:
+
+$$
+    \sin60^\circ=\frac{\sqrt{3}}{2}
+$$
+
+Remember our rotation quaternion construction formula:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Substituting all of our calculated values:
+
+$$
+    q=
+    \left(
+        \frac{1}{2},
+        \left(
+            \frac{1}{\sqrt{3}},
+            \frac{1}{\sqrt{3}},
+            \frac{1}{\sqrt{3}}
+        \right)
+        \frac{\sqrt{3}}{2}
+    \right)
+$$
+
+Performing scalar multiplication on our normalized rotation axis:
+
+$$
+    q=
+    \left(
+        \frac{1}{2},
+        \frac{1}{\sqrt{3}}\cdot\frac{\sqrt{3}}{2},
+        \frac{1}{\sqrt{3}}\cdot\frac{\sqrt{3}}{2},
+        \frac{1}{\sqrt{3}}\cdot\frac{\sqrt{3}}{2}
+    \right)
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        q=
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2}
+        \right)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    \boxed{
+        q=
+        \frac{1}{2}
+        +
+        \frac{1}{2}i
+        +
+        \frac{1}{2}j
+        +
+        \frac{1}{2}k
+    }
+$$
+
+And there we have it!
+
+We have successfully constructed a quaternion that represents a rotation of $120^\circ$ around our normalized rotation axis:
+
+$$
+    \vec{n}
+    =
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+$$
+
+Before moving forward, let's verify that our resulting quaternion is indeed a unit quaternion.
+
+Calculating its magnitude:
+
+$$
+    |q|
+    =
+    \sqrt{
+        \left(\frac{1}{2}\right)^2
+        +
+        \left(\frac{1}{2}\right)^2
+        +
+        \left(\frac{1}{2}\right)^2
+        +
+        \left(\frac{1}{2}\right)^2
+    }
+$$
+
+Which simplifies to:
+
+$$
+    |q|
+    =
+    \sqrt{
+        \frac{1}{4}
+        +
+        \frac{1}{4}
+        +
+        \frac{1}{4}
+        +
+        \frac{1}{4}
+    }
+$$
+
+Therefore:
+
+$$
+    |q|=\sqrt{1}
+$$
+
+$$
+    \boxed{|q|=1}
+$$
+
+Great! Our rotation quaternion satisfies the unit quaternion condition.
+
+
+#### 5.4.1.5. Summary
+
+Throughout this section, we learned how to construct a unit quaternion that represents a 3D rotation using:
+
+- A normalized rotation axis $\vec{n}$.
+- A rotation angle $\theta$.
+
+Which gave us the following mathematical formula:
+
+$$
+    \boxed{
+        q=
+        \left(
+            \cos\frac{\theta}{2},
+            \vec{n}\sin\frac{\theta}{2}
+        \right)
+    }
+$$
+
+We also learned that:
+
+- The scalar component is constructed using the cosine of half of our rotation angle.
+- The vector component is constructed by multiplying our normalized rotation axis by the sine of half of our rotation angle.
+- The fundamental trigonometric identity ensures that the resulting quaternion is a unit quaternion when the rotation axis is normalized.
+- The identity quaternion $(1,0,0,0)$ represents no rotation.
+
+But keep in mind that so far, we have only constructed a mathematical representation of our desired rotation.
+
+We have not actually rotated anything yet.
+
+At this point, we have 2 quaternions.
+
+The pure quaternion representing our original 3D vector:
+
+$$
+    p=(0,\vec{v})
+$$
+
+And the unit quaternion representing our desired rotation:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+So now comes probably the most important question of this entire chapter:
+
+**How do we use our rotation quaternion $q$ to actually rotate our original vector represented by quaternion $p$?**
+
+And why did we have to divide our rotation angle by 2 when constructing our rotation quaternion?
+
+To answer these questions, we will need to combine our knowledge of quaternion multiplication, quaternion inverses, and Rodrigues' rotation formula.
+
+And this is exactly what we are going to do in the next section.
+
 
 
 
