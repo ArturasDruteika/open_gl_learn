@@ -6344,6 +6344,2010 @@ To answer these questions, we will need to combine our knowledge of quaternion m
 And this is exactly what we are going to do in the next section.
 
 
+## 5.5. Rotating a Vector Using a Quaternion
+
+In the previous 2 sections, we learned how to represent an ordinary 3D vector as a pure quaternion and how to construct a unit quaternion that represents our desired 3D rotation.
+
+At this point, we have 2 quaternions.
+
+Our pure quaternion representing the original 3D vector that we want to rotate:
+
+$$
+    p=(0,\vec{v})
+$$
+
+And our unit quaternion representing the desired rotation:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Where:
+
+- $\vec{v}$ is our original 3D vector.
+- $\vec{n}$ is our normalized rotation axis.
+- $\theta$ is our desired rotation angle.
+
+So how do we actually perform the rotation?
+
+You might think that since we already have 2 quaternions, we could simply multiply them together:
+
+$$
+    p'=qp
+$$
+
+However, quaternion multiplication alone does not generally produce another pure quaternion. In other words, the resulting quaternion might contain a non-zero scalar component.
+
+Remember that in order to represent an ordinary 3D vector as a quaternion, its scalar component must be equal to zero.
+
+Instead, we perform the following mathematical operation:
+
+$$
+    \boxed{
+        p'=qpq^{-1}
+    }
+$$
+
+This operation is sometimes referred to as a **quaternion sandwich product**, because our pure quaternion $p$ is placed between our rotation quaternion $q$ and its inverse $q^{-1}$.
+
+Remember from [Section 4.8.4.](#484-inverse-of-a-unit-quaternion) that the inverse of a unit quaternion is equal to its conjugate:
+
+$$
+    q^{-1}=q^*
+$$
+
+Since our rotation quaternion is a unit quaternion, we can simplify our rotation formula to:
+
+$$
+    \boxed{
+        p'=qpq^*
+    }
+$$
+
+The resulting quaternion will have the following form:
+
+$$
+    p'=(0,\vec{v}')
+$$
+
+Where $\vec{v}'$ is our rotated 3D vector.
+
+But simply memorizing this formula is not enough. Let's mathematically derive it and understand why this particular operation produces a 3D rotation.
+
+
+### 5.5.1. Deriving the Quaternion Rotation Formula
+
+Before performing any mathematical calculations, let's simplify our notation a little bit.
+
+Instead of writing:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Throughout our entire derivation, let's introduce 2 temporary variables:
+
+$$
+    s=\cos\frac{\theta}{2}
+$$
+
+And:
+
+$$
+    \vec{u}=\vec{n}\sin\frac{\theta}{2}
+$$
+
+This allows us to represent our rotation quaternion as:
+
+$$
+    q=(s,\vec{u})
+$$
+
+Our pure quaternion remains:
+
+$$
+    p=(0,\vec{v})
+$$
+
+And the conjugate of our rotation quaternion is:
+
+$$
+    q^*=(s,-\vec{u})
+$$
+
+Therefore, our quaternion rotation operation becomes:
+
+$$
+    p'=(s,\vec{u})(0,\vec{v})(s,-\vec{u})
+$$
+
+
+#### 5.5.1.1. Quaternion Multiplication Using Scalar and Vector Components
+
+Remember that a quaternion can be separated into its scalar component and its vector component.
+
+Let's take 2 arbitrary quaternions:
+
+$$
+    q_1=(a,\vec{b})
+$$
+
+And:
+
+$$
+    q_2=(c,\vec{d})
+$$
+
+Their multiplication can be expressed using the following mathematical formula:
+
+$$
+    \boxed{
+        q_1q_2=
+        \left(
+            ac-\vec{b}\cdot\vec{d},
+            a\vec{d}+c\vec{b}+\vec{b}\times\vec{d}
+        \right)
+    }
+$$
+
+Notice that this formula consists of 2 separate parts.
+
+The scalar component:
+
+$$
+    ac-\vec{b}\cdot\vec{d}
+$$
+
+And the vector component:
+
+$$
+    a\vec{d}+c\vec{b}+\vec{b}\times\vec{d}
+$$
+
+Where:
+
+- $\vec{b}\cdot\vec{d}$ is the dot product between our 2 vector components.
+- $\vec{b}\times\vec{d}$ is the cross product between our 2 vector components.
+- $a\vec{d}$ and $c\vec{b}$ are ordinary scalar multiplications of 3D vectors.
+
+Where does this formula come from?
+
+Remember from [Section 4.3.](#43-introducing-quaternions) that multiplying 2 pure imaginary quaternions gives us a scalar component constructed using the negative dot product and a vector component constructed using the cross product:
+
+$$
+    (0,\vec{b})(0,\vec{d})
+    =
+    (-\vec{b}\cdot\vec{d},\vec{b}\times\vec{d})
+$$
+
+We can separate each of our original quaternions into its real and imaginary parts:
+
+$$
+    q_1q_2
+    =
+    ((a,\vec{0})+(0,\vec{b}))
+    ((c,\vec{0})+(0,\vec{d}))
+$$
+
+Expanding this expression:
+
+$$
+    q_1q_2
+    =
+    (a,\vec{0})(c,\vec{0})
+    +
+    (a,\vec{0})(0,\vec{d})
+    +
+    (0,\vec{b})(c,\vec{0})
+    +
+    (0,\vec{b})(0,\vec{d})
+$$
+
+Performing each quaternion multiplication:
+
+$$
+    q_1q_2
+    =
+    (ac,\vec{0})
+    +
+    (0,a\vec{d})
+    +
+    (0,c\vec{b})
+    +
+    (-\vec{b}\cdot\vec{d},\vec{b}\times\vec{d})
+$$
+
+Adding all of our scalar components together and all of our vector components together, we get:
+
+$$
+    \boxed{
+        q_1q_2=
+        \left(
+            ac-\vec{b}\cdot\vec{d},
+            a\vec{d}+c\vec{b}+\vec{b}\times\vec{d}
+        \right)
+    }
+$$
+
+Great! Now we have a relatively convenient way of multiplying quaternions without having to manually multiply every individual imaginary component using our imaginary units $i$, $j$ and $k$.
+
+
+#### 5.5.1.2. Multiplying the Rotation Quaternion by the Pure Quaternion
+
+Let's return to our quaternion rotation operation:
+
+$$
+    p'=qpq^*
+$$
+
+First of all, let's perform the multiplication between our rotation quaternion $q$ and our pure quaternion $p$:
+
+$$
+    qp=(s,\vec{u})(0,\vec{v})
+$$
+
+Using our quaternion multiplication formula:
+
+$$
+    qp=
+    \left(
+        s\cdot0-\vec{u}\cdot\vec{v},
+        s\vec{v}+0\vec{u}+\vec{u}\times\vec{v}
+    \right)
+$$
+
+Simplifying our equation:
+
+$$
+    \boxed{
+        qp=
+        \left(
+            -\vec{u}\cdot\vec{v},
+            s\vec{v}+\vec{u}\times\vec{v}
+        \right)
+    }
+$$
+
+Notice something interesting.
+
+Our resulting quaternion contains the following scalar component:
+
+$$
+    -\vec{u}\cdot\vec{v}
+$$
+
+Do we have any guarantee that this scalar component will be equal to zero?
+
+No.
+
+Remember that the dot product between 2 vectors is equal to zero when they are perpendicular to each other (assuming both vectors are non-zero).
+
+However, our original vector does not necessarily have to be perpendicular to our rotation axis.
+
+Therefore, the resulting quaternion is not necessarily a pure quaternion.
+
+This is one of the reasons why simply multiplying our original vector by our rotation quaternion is not enough.
+
+We still need to multiply our result by the conjugate of our rotation quaternion.
+
+
+#### 5.5.1.3. Multiplying the Result by the Conjugate
+
+From our previous calculations, we know that:
+
+$$
+    qp=
+    \left(
+        -\vec{u}\cdot\vec{v},
+        s\vec{v}+\vec{u}\times\vec{v}
+    \right)
+$$
+
+And:
+
+$$
+    q^*=(s,-\vec{u})
+$$
+
+Therefore:
+
+$$
+    p'=
+    \left(
+        -\vec{u}\cdot\vec{v},
+        s\vec{v}+\vec{u}\times\vec{v}
+    \right)
+    (s,-\vec{u})
+$$
+
+At this point, our mathematical expression is starting to become a little bit complicated.
+
+To make it easier to understand, let's calculate the scalar and vector components of our resulting quaternion separately.
+
+
+**1. Calculating the scalar component**
+
+Using our quaternion multiplication formula, we get the following scalar component:
+
+$$
+    p'_s
+    =
+    (-\vec{u}\cdot\vec{v})s
+    -
+    (s\vec{v}+\vec{u}\times\vec{v})
+    \cdot(-\vec{u})
+$$
+
+Simplifying our negative signs:
+
+$$
+    p'_s
+    =
+    -s(\vec{u}\cdot\vec{v})
+    +
+    (s\vec{v}+\vec{u}\times\vec{v})
+    \cdot\vec{u}
+$$
+
+Expanding our dot product:
+
+$$
+    p'_s
+    =
+    -s(\vec{u}\cdot\vec{v})
+    +
+    s(\vec{v}\cdot\vec{u})
+    +
+    (\vec{u}\times\vec{v})\cdot\vec{u}
+$$
+
+Remember that the dot product is commutative:
+
+$$
+    \vec{u}\cdot\vec{v}
+    =
+    \vec{v}\cdot\vec{u}
+$$
+
+Which means that our first 2 terms cancel each other out:
+
+$$
+    -s(\vec{u}\cdot\vec{v})
+    +
+    s(\vec{v}\cdot\vec{u})
+    =
+    0
+$$
+
+Therefore:
+
+$$
+    p'_s
+    =
+    (\vec{u}\times\vec{v})\cdot\vec{u}
+$$
+
+Let's take a closer look at this expression.
+
+Remember that the result of a cross product is perpendicular to both vectors used in the cross product operation.
+
+Therefore:
+
+$$
+    (\vec{u}\times\vec{v})\perp\vec{u}
+$$
+
+And since the dot product between perpendicular vectors is equal to zero (as is the dot product involving a zero vector):
+
+$$
+    (\vec{u}\times\vec{v})\cdot\vec{u}=0
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        p'_s=0
+    }
+$$
+
+Great!
+
+We have just mathematically proven that our resulting quaternion will have a scalar component equal to zero.
+
+This means that the resulting quaternion is once again a pure quaternion and can therefore represent an ordinary 3D vector.
+
+
+**2. Calculating the vector component**
+
+Now let's calculate the vector component of our resulting quaternion.
+
+Using our quaternion multiplication formula:
+
+$$
+    \vec{v}'
+    =
+    (-\vec{u}\cdot\vec{v})(-\vec{u})
+    +
+    s(s\vec{v}+\vec{u}\times\vec{v})
+    +
+    (s\vec{v}+\vec{u}\times\vec{v})
+    \times(-\vec{u})
+$$
+
+Let's simplify each of these 3 terms separately.
+
+Our first term:
+
+$$
+    (-\vec{u}\cdot\vec{v})(-\vec{u})
+    =
+    \vec{u}(\vec{u}\cdot\vec{v})
+$$
+
+Our second term:
+
+$$
+    s(s\vec{v}+\vec{u}\times\vec{v})
+    =
+    s^2\vec{v}
+    +
+    s(\vec{u}\times\vec{v})
+$$
+
+Our third term:
+
+$$
+    (s\vec{v}+\vec{u}\times\vec{v})
+    \times(-\vec{u})
+$$
+
+Remember that the cross product is distributive over vector addition.
+
+Therefore:
+
+$$
+    (s\vec{v}+\vec{u}\times\vec{v})
+    \times(-\vec{u})
+    =
+    -s(\vec{v}\times\vec{u})
+    -
+    ((\vec{u}\times\vec{v})\times\vec{u})
+$$
+
+Remember that the cross product is anticommutative:
+
+$$
+    \vec{v}\times\vec{u}
+    =
+    -(\vec{u}\times\vec{v})
+$$
+
+Therefore:
+
+$$
+    -s(\vec{v}\times\vec{u})
+    =
+    s(\vec{u}\times\vec{v})
+$$
+
+Using this same property on our remaining cross product:
+
+$$
+    -((\vec{u}\times\vec{v})\times\vec{u})
+    =
+    \vec{u}\times(\vec{u}\times\vec{v})
+$$
+
+Putting all of our simplified terms together:
+
+$$
+    \vec{v}'
+    =
+    \vec{u}(\vec{u}\cdot\vec{v})
+    +
+    s^2\vec{v}
+    +
+    s(\vec{u}\times\vec{v})
+    +
+    s(\vec{u}\times\vec{v})
+    +
+    \vec{u}\times(\vec{u}\times\vec{v})
+$$
+
+Combining our identical terms:
+
+$$
+    \vec{v}'
+    =
+    s^2\vec{v}
+    +
+    2s(\vec{u}\times\vec{v})
+    +
+    \vec{u}(\vec{u}\cdot\vec{v})
+    +
+    \vec{u}\times(\vec{u}\times\vec{v})
+$$
+
+At this point, there is one more mathematical operation that we need to simplify:
+
+$$
+    \vec{u}\times(\vec{u}\times\vec{v})
+$$
+
+
+#### 5.5.1.4. Simplifying the Vector Triple Product
+
+In 3D vector mathematics, there is a useful identity called the **vector triple product identity**:
+
+$$
+    \boxed{
+        \vec{a}\times(\vec{b}\times\vec{c})
+        =
+        \vec{b}(\vec{a}\cdot\vec{c})
+        -
+        \vec{c}(\vec{a}\cdot\vec{b})
+    }
+$$
+
+Notice that this identity allows us to express 2 nested cross product operations using dot products and scalar multiplications instead.
+
+In our particular situation:
+
+$$
+    \vec{a}=\vec{u}
+$$
+
+$$
+    \vec{b}=\vec{u}
+$$
+
+$$
+    \vec{c}=\vec{v}
+$$
+
+Substituting these vectors into our vector triple product identity:
+
+$$
+    \vec{u}\times(\vec{u}\times\vec{v})
+    =
+    \vec{u}(\vec{u}\cdot\vec{v})
+    -
+    \vec{v}(\vec{u}\cdot\vec{u})
+$$
+
+Remember that the dot product of a vector with itself is equal to its squared magnitude:
+
+$$
+    \vec{u}\cdot\vec{u}=|\vec{u}|^2
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        \vec{u}\times(\vec{u}\times\vec{v})
+        =
+        \vec{u}(\vec{u}\cdot\vec{v})
+        -
+        |\vec{u}|^2\vec{v}
+    }
+$$
+
+Now let's return to our vector component formula:
+
+$$
+    \vec{v}'
+    =
+    s^2\vec{v}
+    +
+    2s(\vec{u}\times\vec{v})
+    +
+    \vec{u}(\vec{u}\cdot\vec{v})
+    +
+    \vec{u}\times(\vec{u}\times\vec{v})
+$$
+
+Substituting our simplified vector triple product:
+
+$$
+    \vec{v}'
+    =
+    s^2\vec{v}
+    +
+    2s(\vec{u}\times\vec{v})
+    +
+    \vec{u}(\vec{u}\cdot\vec{v})
+    +
+    \vec{u}(\vec{u}\cdot\vec{v})
+    -
+    |\vec{u}|^2\vec{v}
+$$
+
+Combining our identical terms:
+
+$$
+    \vec{v}'
+    =
+    s^2\vec{v}
+    -
+    |\vec{u}|^2\vec{v}
+    +
+    2s(\vec{u}\times\vec{v})
+    +
+    2\vec{u}(\vec{u}\cdot\vec{v})
+$$
+
+Factoring out our original vector from the first 2 terms:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        (s^2-|\vec{u}|^2)\vec{v}
+        +
+        2s(\vec{u}\times\vec{v})
+        +
+        2\vec{u}(\vec{u}\cdot\vec{v})
+    }
+$$
+
+And there we have it!
+
+We have successfully calculated the scalar and vector components of our quaternion sandwich product:
+
+$$
+    \boxed{
+        p'
+        =
+        \left(
+            0,
+            (s^2-|\vec{u}|^2)\vec{v}
+            +
+            2s(\vec{u}\times\vec{v})
+            +
+            2\vec{u}(\vec{u}\cdot\vec{v})
+        \right)
+    }
+$$
+
+But we still have not mathematically proven that our resulting vector represents a rotation by our desired rotation angle.
+
+To prove this, let's return to Rodrigues' rotation formula.
+
+
+### 5.5.2. Equivalence to Rodrigues' Rotation Formula
+
+Remember from [Section 5.2.](#52-rodrigues-rotation-formula) that Rodrigues' rotation formula allows us to rotate an arbitrary 3D vector around a normalized rotation axis by an arbitrary rotation angle:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}\cos\theta
+        +
+        (\vec{n}\times\vec{v})\sin\theta
+        +
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+    }
+$$
+
+And in our previous section, using quaternion multiplication, we derived the following expression:
+
+$$
+    \vec{v}'
+    =
+    (s^2-|\vec{u}|^2)\vec{v}
+    +
+    2s(\vec{u}\times\vec{v})
+    +
+    2\vec{u}(\vec{u}\cdot\vec{v})
+$$
+
+At first glance, these 2 mathematical formulas might look quite different.
+
+However, remember that we introduced our temporary variables:
+
+$$
+    s=\cos\frac{\theta}{2}
+$$
+
+And:
+
+$$
+    \vec{u}=\vec{n}\sin\frac{\theta}{2}
+$$
+
+Let's substitute these values into our quaternion-derived formula and see what happens.
+
+
+#### 5.5.2.1. Simplifying the First Term
+
+Our first term is:
+
+$$
+    (s^2-|\vec{u}|^2)\vec{v}
+$$
+
+Substituting our temporary variables:
+
+$$
+    \left(
+        \cos^2\frac{\theta}{2}
+        -
+        \left|
+            \vec{n}\sin\frac{\theta}{2}
+        \right|^2
+    \right)\vec{v}
+$$
+
+Remember that our rotation axis is normalized:
+
+$$
+    |\vec{n}|=1
+$$
+
+Therefore:
+
+$$
+    \left|
+        \vec{n}\sin\frac{\theta}{2}
+    \right|^2
+    =
+    |\vec{n}|^2\sin^2\frac{\theta}{2}
+$$
+
+Which simplifies to:
+
+$$
+    \left|
+        \vec{n}\sin\frac{\theta}{2}
+    \right|^2
+    =
+    \sin^2\frac{\theta}{2}
+$$
+
+Substituting this value into our first term:
+
+$$
+    \left(
+        \cos^2\frac{\theta}{2}
+        -
+        \sin^2\frac{\theta}{2}
+    \right)\vec{v}
+$$
+
+Now remember the following double-angle trigonometric identity:
+
+$$
+    \cos(2\alpha)
+    =
+    \cos^2\alpha-\sin^2\alpha
+$$
+
+In our particular situation:
+
+$$
+    \alpha=\frac{\theta}{2}
+$$
+
+Therefore:
+
+$$
+    \cos^2\frac{\theta}{2}
+    -
+    \sin^2\frac{\theta}{2}
+    =
+    \cos\theta
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        (s^2-|\vec{u}|^2)\vec{v}
+        =
+        \vec{v}\cos\theta
+    }
+$$
+
+Notice that this is exactly the first term of Rodrigues' rotation formula.
+
+
+#### 5.5.2.2. Simplifying the Second Term
+
+Our second term is:
+
+$$
+    2s(\vec{u}\times\vec{v})
+$$
+
+Substituting our temporary variables:
+
+$$
+    2\cos\frac{\theta}{2}
+    \left(
+        \left(
+            \vec{n}\sin\frac{\theta}{2}
+        \right)
+        \times\vec{v}
+    \right)
+$$
+
+Remember that scalar multiplication can be moved outside of a cross product operation.
+
+Therefore:
+
+$$
+    2\cos\frac{\theta}{2}
+    \sin\frac{\theta}{2}
+    (\vec{n}\times\vec{v})
+$$
+
+Now remember another double-angle trigonometric identity:
+
+$$
+    \sin(2\alpha)
+    =
+    2\sin\alpha\cos\alpha
+$$
+
+Once again:
+
+$$
+    \alpha=\frac{\theta}{2}
+$$
+
+Therefore:
+
+$$
+    2\cos\frac{\theta}{2}
+    \sin\frac{\theta}{2}
+    =
+    \sin\theta
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        2s(\vec{u}\times\vec{v})
+        =
+        (\vec{n}\times\vec{v})\sin\theta
+    }
+$$
+
+And this is exactly the second term of Rodrigues' rotation formula.
+
+
+#### 5.5.2.3. Simplifying the Third Term
+
+Our third term is:
+
+$$
+    2\vec{u}(\vec{u}\cdot\vec{v})
+$$
+
+Substituting our temporary variables:
+
+$$
+    2
+    \left(
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+    \left(
+        \left(
+            \vec{n}\sin\frac{\theta}{2}
+        \right)
+        \cdot\vec{v}
+    \right)
+$$
+
+Remember that scalar multiplication can also be moved outside of a dot product operation.
+
+Therefore:
+
+$$
+    2
+    \left(
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+    \left(
+        \sin\frac{\theta}{2}
+        (\vec{n}\cdot\vec{v})
+    \right)
+$$
+
+Combining our trigonometric terms:
+
+$$
+    2\sin^2\frac{\theta}{2}
+    \vec{n}(\vec{n}\cdot\vec{v})
+$$
+
+Now remember that the cosine double-angle identity can also be expressed as:
+
+$$
+    \cos(2\alpha)=1-2\sin^2\alpha
+$$
+
+Rearranging this equation:
+
+$$
+    2\sin^2\alpha=1-\cos(2\alpha)
+$$
+
+Substituting our half-angle:
+
+$$
+    2\sin^2\frac{\theta}{2}
+    =
+    1-\cos\theta
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        2\vec{u}(\vec{u}\cdot\vec{v})
+        =
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+    }
+$$
+
+And this is exactly the third term of Rodrigues' rotation formula.
+
+
+#### 5.5.2.4. Constructing the Final Rotation Formula
+
+Let's summarize all 3 of our simplified terms.
+
+| Quaternion-derived term | Simplified term |
+|---|---|
+| $(s^2-|\vec{u}|^2)\vec{v}$ | $\vec{v}\cos\theta$ |
+| $2s(\vec{u}\times\vec{v})$ | $(\vec{n}\times\vec{v})\sin\theta$ |
+| $2\vec{u}(\vec{u}\cdot\vec{v})$ | $\vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)$ |
+
+Putting all 3 of these terms together:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}\cos\theta
+        +
+        (\vec{n}\times\vec{v})\sin\theta
+        +
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+    }
+$$
+
+Do you recognize this mathematical formula?
+
+It is exactly Rodrigues' rotation formula that we derived in [Section 5.2.4.](#524-deriving-rodrigues-rotation-formula)!
+
+This means that we have mathematically proven that the quaternion operation:
+
+$$
+    p'=qpq^*
+$$
+
+Where:
+
+$$
+    p=(0,\vec{v})
+$$
+
+And:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Produces exactly the same rotated 3D vector as Rodrigues' rotation formula.
+
+In other words, we have proven that:
+
+$$
+    \boxed{
+        p'=qpq^*=(0,\vec{v}')
+    }
+$$
+
+Represents a rotation of our original vector $\vec{v}$ around our normalized rotation axis $\vec{n}$ by our desired rotation angle $\theta$, following the right-hand rule.
+
+Great! Now we also have a mathematical foundation for understanding why quaternions can be used to represent and perform 3D rotations.
+
+
+### 5.5.3. Why Do We Use Half-Angles?
+
+Throughout the previous sections, I kept mentioning that in order to construct a rotation quaternion, we need to use half of our desired rotation angle.
+
+But why exactly?
+
+Let's now construct a rotation quaternion using an arbitrary angle $\alpha$:
+
+$$
+    q=(\cos\alpha,\vec{n}\sin\alpha)
+$$
+
+Notice that at this point, we are not saying that $\alpha$ is equal to half of anything.
+
+It is simply our chosen angle in quaternion space.
+
+Using our previously derived quaternion rotation formula:
+
+$$
+    \vec{v}'
+    =
+    (s^2-|\vec{u}|^2)\vec{v}
+    +
+    2s(\vec{u}\times\vec{v})
+    +
+    2\vec{u}(\vec{u}\cdot\vec{v})
+$$
+
+Where:
+
+$$
+    s=\cos\alpha
+$$
+
+And:
+
+$$
+    \vec{u}=\vec{n}\sin\alpha
+$$
+
+Substituting these values, we get:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}(\cos^2\alpha-\sin^2\alpha)
+    +
+    (\vec{n}\times\vec{v})(2\sin\alpha\cos\alpha)
+    +
+    \vec{n}(\vec{n}\cdot\vec{v})(2\sin^2\alpha)
+$$
+
+Using our previously introduced double-angle trigonometric identities:
+
+$$
+    \cos^2\alpha-\sin^2\alpha
+    =
+    \cos(2\alpha)
+$$
+
+$$
+    2\sin\alpha\cos\alpha
+    =
+    \sin(2\alpha)
+$$
+
+$$
+    2\sin^2\alpha
+    =
+    1-\cos(2\alpha)
+$$
+
+Our quaternion rotation formula becomes:
+
+$$
+    \boxed{
+        \vec{v}'
+        =
+        \vec{v}\cos(2\alpha)
+        +
+        (\vec{n}\times\vec{v})\sin(2\alpha)
+        +
+        \vec{n}(\vec{n}\cdot\vec{v})(1-\cos(2\alpha))
+    }
+$$
+
+Let's compare this formula to Rodrigues' rotation formula:
+
+$$
+    \vec{v}'
+    =
+    \vec{v}\cos\theta
+    +
+    (\vec{n}\times\vec{v})\sin\theta
+    +
+    \vec{n}(\vec{n}\cdot\vec{v})(1-\cos\theta)
+$$
+
+Notice that the only difference between these 2 formulas is the rotation angle used in our trigonometric functions.
+
+In Rodrigues' rotation formula, we have:
+
+$$
+    \theta
+$$
+
+While in our quaternion-derived rotation formula, we have:
+
+$$
+    2\alpha
+$$
+
+Which means that our quaternion sandwich product produces a physical 3D rotation angle of:
+
+$$
+    \boxed{
+        \theta=2\alpha
+    }
+$$
+
+Rearranging this equation:
+
+$$
+    \boxed{
+        \alpha=\frac{\theta}{2}
+    }
+$$
+
+And this is exactly why we need to divide our desired rotation angle by 2 when constructing a rotation quaternion.
+
+For example, if we want to rotate a vector by $90^\circ$ in our physical 3D space, the angle used to construct our rotation quaternion must be:
+
+$$
+    \alpha=\frac{90^\circ}{2}=45^\circ
+$$
+
+If we used $90^\circ$ instead, our quaternion sandwich product would produce a physical rotation of:
+
+$$
+    \theta=2\cdot90^\circ=180^\circ
+$$
+
+Let's summarize a couple of possible rotation angles:
+
+| Desired 3D rotation angle $\theta$ | Quaternion angle $\alpha$ |
+|---|---|
+| $0^\circ$ | $0^\circ$ |
+| $45^\circ$ | $22.5^\circ$ |
+| $90^\circ$ | $45^\circ$ |
+| $120^\circ$ | $60^\circ$ |
+| $180^\circ$ | $90^\circ$ |
+| $360^\circ$ | $180^\circ$ |
+| $720^\circ$ | $360^\circ$ |
+
+Keep in mind that we are not rotating our original vector by half of our desired rotation angle.
+
+We are just using half of our desired rotation angle to construct the mathematical representation of our rotation.
+
+The quaternion sandwich product itself will produce the full desired rotation angle.
+
+Also, do not think about $qpq^*$ as performing 2 separate ordinary 3D rotations of $\frac{\theta}{2}$.
+
+As we have mathematically proven earlier, the intermediate quaternion $qp$ is not necessarily even a pure quaternion, meaning that it does not necessarily represent an ordinary 3D vector.
+
+It is the complete mathematical operation $qpq^*$ that produces our desired 3D rotation.
+
+
+### 5.5.4. Numerical Example
+
+Now that we have mathematically derived our quaternion rotation formula, let's perform an actual rotation using quaternions.
+
+Remember our numerical example from [Section 5.2.5.](#525-numerical-example), where we rotated the following vector:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Around the following rotation axis:
+
+$$
+    \vec{a}=(1,1,1)
+$$
+
+By an angle of:
+
+$$
+    \theta=120^\circ
+$$
+
+Using Rodrigues' rotation formula, we calculated that our resulting vector was:
+
+$$
+    \vec{v}'=(0,1,0)
+$$
+
+Let's perform the exact same rotation using quaternions and see whether we get the same result.
+
+
+#### 5.5.4.1. Constructing the Pure Quaternion
+
+First of all, we need to represent our original 3D vector as a pure quaternion.
+
+Remember our original vector:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Using our pure quaternion construction formula:
+
+$$
+    p=(0,\vec{v})
+$$
+
+We get:
+
+$$
+    \boxed{
+        p=(0,1,0,0)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    \boxed{
+        p=i
+    }
+$$
+
+
+#### 5.5.4.2. Constructing the Rotation Quaternion
+
+We have already constructed this exact rotation quaternion in [Section 5.4.1.4.](#5414-numerical-example).
+
+Remember that we first normalized our rotation axis:
+
+$$
+    \vec{n}
+    =
+    \left(
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}},
+        \frac{1}{\sqrt{3}}
+    \right)
+$$
+
+And calculated our half-angle:
+
+$$
+    \frac{\theta}{2}=60^\circ
+$$
+
+Using our rotation quaternion construction formula:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+We calculated:
+
+$$
+    \boxed{
+        q=
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2}
+        \right)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    q=
+    \frac{1}{2}
+    +
+    \frac{1}{2}i
+    +
+    \frac{1}{2}j
+    +
+    \frac{1}{2}k
+$$
+
+
+#### 5.5.4.3. Calculating the Conjugate of Our Rotation Quaternion
+
+Since our rotation quaternion is a unit quaternion, we know that:
+
+$$
+    q^{-1}=q^*
+$$
+
+Remember that in order to calculate the conjugate of a quaternion, we simply need to reverse the signs of its imaginary components.
+
+Therefore:
+
+$$
+    \boxed{
+        q^*=
+        \left(
+            \frac{1}{2},
+            -\frac{1}{2},
+            -\frac{1}{2},
+            -\frac{1}{2}
+        \right)
+    }
+$$
+
+Or:
+
+$$
+    q^*=
+    \frac{1}{2}
+    -
+    \frac{1}{2}i
+    -
+    \frac{1}{2}j
+    -
+    \frac{1}{2}k
+$$
+
+At this point, we have all 3 of the quaternions needed to perform our rotation.
+
+
+#### 5.5.4.4. Performing the First Quaternion Multiplication
+
+Remember our quaternion rotation formula:
+
+$$
+    p'=qpq^*
+$$
+
+First, let's calculate:
+
+$$
+    qp
+$$
+
+Substituting our quaternions:
+
+$$
+    qp=
+    \left(
+        \frac{1}{2}
+        +
+        \frac{1}{2}i
+        +
+        \frac{1}{2}j
+        +
+        \frac{1}{2}k
+    \right)i
+$$
+
+Expanding our multiplication:
+
+$$
+    qp=
+    \frac{1}{2}i
+    +
+    \frac{1}{2}i^2
+    +
+    \frac{1}{2}ji
+    +
+    \frac{1}{2}ki
+$$
+
+Remember our quaternion imaginary unit multiplication rules:
+
+$$
+    i^2=-1
+$$
+
+$$
+    ji=-k
+$$
+
+$$
+    ki=j
+$$
+
+Substituting these values:
+
+$$
+    qp=
+    \frac{1}{2}i
+    -
+    \frac{1}{2}
+    -
+    \frac{1}{2}k
+    +
+    \frac{1}{2}j
+$$
+
+Rearranging our components:
+
+$$
+    \boxed{
+        qp=
+        -\frac{1}{2}
+        +
+        \frac{1}{2}i
+        +
+        \frac{1}{2}j
+        -
+        \frac{1}{2}k
+    }
+$$
+
+Or, using our scalar and vector component notation:
+
+$$
+    qp=
+    \left(
+        -\frac{1}{2},
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            -\frac{1}{2}
+        \right)
+    \right)
+$$
+
+Once again, notice that our resulting quaternion contains a non-zero scalar component:
+
+$$
+    -\frac{1}{2}
+$$
+
+Which means that we cannot interpret this intermediate result as our rotated 3D vector.
+
+
+#### 5.5.4.5. Performing the Second Quaternion Multiplication
+
+Now we need to multiply our intermediate quaternion by the conjugate of our rotation quaternion:
+
+$$
+    p'=(qp)q^*
+$$
+
+Substituting our calculated quaternions:
+
+$$
+    p'
+    =
+    \left(
+        -\frac{1}{2},
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            -\frac{1}{2}
+        \right)
+    \right)
+    \left(
+        \frac{1}{2},
+        \left(
+            -\frac{1}{2},
+            -\frac{1}{2},
+            -\frac{1}{2}
+        \right)
+    \right)
+$$
+
+Let's use our scalar and vector quaternion multiplication formula:
+
+$$
+    (a,\vec{b})(c,\vec{d})
+    =
+    \left(
+        ac-\vec{b}\cdot\vec{d},
+        a\vec{d}+c\vec{b}+\vec{b}\times\vec{d}
+    \right)
+$$
+
+Where:
+
+$$
+    a=-\frac{1}{2}
+$$
+
+$$
+    \vec{b}
+    =
+    \left(
+        \frac{1}{2},
+        \frac{1}{2},
+        -\frac{1}{2}
+    \right)
+$$
+
+$$
+    c=\frac{1}{2}
+$$
+
+$$
+    \vec{d}
+    =
+    \left(
+        -\frac{1}{2},
+        -\frac{1}{2},
+        -\frac{1}{2}
+    \right)
+$$
+
+Just like in our mathematical derivation, let's calculate the scalar and vector components separately.
+
+
+**1. Calculating the scalar component**
+
+$$
+    p'_s=ac-\vec{b}\cdot\vec{d}
+$$
+
+First, let's calculate the multiplication between our scalar components:
+
+$$
+    ac=
+    -\frac{1}{2}\cdot\frac{1}{2}
+    =
+    -\frac{1}{4}
+$$
+
+Now let's calculate the dot product between our vector components:
+
+$$
+    \vec{b}\cdot\vec{d}
+    =
+    \frac{1}{2}\left(-\frac{1}{2}\right)
+    +
+    \frac{1}{2}\left(-\frac{1}{2}\right)
+    +
+    \left(-\frac{1}{2}\right)
+    \left(-\frac{1}{2}\right)
+$$
+
+Which gives us:
+
+$$
+    \vec{b}\cdot\vec{d}
+    =
+    -\frac{1}{4}
+    -
+    \frac{1}{4}
+    +
+    \frac{1}{4}
+$$
+
+Therefore:
+
+$$
+    \vec{b}\cdot\vec{d}
+    =
+    -\frac{1}{4}
+$$
+
+Substituting our calculated values:
+
+$$
+    p'_s
+    =
+    -\frac{1}{4}
+    -
+    \left(-\frac{1}{4}\right)
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        p'_s=0
+    }
+$$
+
+Great! Just as we expected, the scalar component of our resulting quaternion is equal to zero.
+
+
+**2. Calculating the vector component**
+
+Remember our vector component formula:
+
+$$
+    \vec{v}'
+    =
+    a\vec{d}
+    +
+    c\vec{b}
+    +
+    \vec{b}\times\vec{d}
+$$
+
+Let's calculate each term separately.
+
+Our first term:
+
+$$
+    a\vec{d}
+    =
+    -\frac{1}{2}
+    \left(
+        -\frac{1}{2},
+        -\frac{1}{2},
+        -\frac{1}{2}
+    \right)
+$$
+
+Which gives us:
+
+$$
+    a\vec{d}
+    =
+    \left(
+        \frac{1}{4},
+        \frac{1}{4},
+        \frac{1}{4}
+    \right)
+$$
+
+Our second term:
+
+$$
+    c\vec{b}
+    =
+    \frac{1}{2}
+    \left(
+        \frac{1}{2},
+        \frac{1}{2},
+        -\frac{1}{2}
+    \right)
+$$
+
+Which gives us:
+
+$$
+    c\vec{b}
+    =
+    \left(
+        \frac{1}{4},
+        \frac{1}{4},
+        -\frac{1}{4}
+    \right)
+$$
+
+Our third term:
+
+$$
+    \vec{b}\times\vec{d}
+    =
+    \left(
+        \frac{1}{2},
+        \frac{1}{2},
+        -\frac{1}{2}
+    \right)
+    \times
+    \left(
+        -\frac{1}{2},
+        -\frac{1}{2},
+        -\frac{1}{2}
+    \right)
+$$
+
+Remember our cross product formula:
+
+$$
+    \vec{b}\times\vec{d}
+    =
+    \begin{pmatrix}
+        b_y d_z-b_z d_y\\
+        b_z d_x-b_x d_z\\
+        b_x d_y-b_y d_x
+    \end{pmatrix}
+$$
+
+Substituting our vector components:
+
+$$
+    \vec{b}\times\vec{d}
+    =
+    \begin{pmatrix}
+        -\frac{1}{4}-\frac{1}{4}\\
+        \frac{1}{4}+\frac{1}{4}\\
+        -\frac{1}{4}+\frac{1}{4}
+    \end{pmatrix}
+$$
+
+Which gives us:
+
+$$
+    \vec{b}\times\vec{d}
+    =
+    \left(
+        -\frac{1}{2},
+        \frac{1}{2},
+        0
+    \right)
+$$
+
+Now that we have calculated all 3 of our terms, let's add them together:
+
+$$
+    \vec{v}'
+    =
+    \left(
+        \frac{1}{4},
+        \frac{1}{4},
+        \frac{1}{4}
+    \right)
+    +
+    \left(
+        \frac{1}{4},
+        \frac{1}{4},
+        -\frac{1}{4}
+    \right)
+    +
+    \left(
+        -\frac{1}{2},
+        \frac{1}{2},
+        0
+    \right)
+$$
+
+Performing component-wise vector addition:
+
+$$
+    \vec{v}'
+    =
+    \left(
+        \frac{1}{4}+\frac{1}{4}-\frac{1}{2},
+        \frac{1}{4}+\frac{1}{4}+\frac{1}{2},
+        \frac{1}{4}-\frac{1}{4}+0
+    \right)
+$$
+
+Which finally gives us:
+
+$$
+    \boxed{
+        \vec{v}'=(0,1,0)
+    }
+$$
+
+
+#### 5.5.4.6. Constructing the Resulting Pure Quaternion
+
+We have calculated that the scalar component of our quaternion is:
+
+$$
+    p'_s=0
+$$
+
+And its vector component is:
+
+$$
+    \vec{v}'=(0,1,0)
+$$
+
+Therefore, our resulting quaternion is:
+
+$$
+    \boxed{
+        p'=(0,0,1,0)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    \boxed{
+        p'=j
+    }
+$$
+
+Extracting the imaginary components of our resulting quaternion, we get our rotated 3D vector:
+
+$$
+    \boxed{
+        \vec{v}'=(0,1,0)
+    }
+$$
+
+Exactly the same result that we calculated using Rodrigues' rotation formula!
+
+
+#### 5.5.4.7. Verifying Our Result
+
+Before moving forward, let's verify that our quaternion rotation has not changed the magnitude of our original vector.
+
+Our original vector was:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Its magnitude:
+
+$$
+    |\vec{v}|
+    =
+    \sqrt{1^2+0^2+0^2}
+    =
+    1
+$$
+
+Our rotated vector is:
+
+$$
+    \vec{v}'=(0,1,0)
+$$
+
+Its magnitude:
+
+$$
+    |\vec{v}'|
+    =
+    \sqrt{0^2+1^2+0^2}
+    =
+    1
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        |\vec{v}'|=|\vec{v}|
+    }
+$$
+
+But is this property true only for our particular numerical example?
+
+No.
+
+Remember that the magnitude of a quaternion product is equal to the product of the magnitudes of its individual quaternions:
+
+$$
+    |q_1q_2|=|q_1||q_2|
+$$
+
+Using this property on our quaternion rotation formula:
+
+$$
+    |p'|=|qpq^*|
+$$
+
+We get:
+
+$$
+    |p'|=|q||p||q^*|
+$$
+
+Since our rotation quaternion is a unit quaternion:
+
+$$
+    |q|=1
+$$
+
+And since quaternion conjugation preserves magnitude:
+
+$$
+    |q^*|=|q|=1
+$$
+
+Substituting these values:
+
+$$
+    |p'|=1\cdot|p|\cdot1
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        |p'|=|p|
+    }
+$$
+
+Remember from [Section 5.3.2.](#532-magnitude-of-a-pure-quaternion) that the magnitude of a pure quaternion is equal to the magnitude of the 3D vector it represents.
+
+Therefore:
+
+$$
+    \boxed{
+        |\vec{v}'|=|\vec{v}|
+    }
+$$
+
+We have just mathematically proven that rotating a 3D vector using a unit quaternion preserves the original vector's magnitude.
+
+This is particularly important for our orbit camera, because rotating our camera's position relative to our target should not change the distance between our camera and that target.
+
+That distance will be controlled separately using our mouse scroll input.
+
+
+#### 5.5.4.8. Summary
+
+Throughout this section, we learned how to rotate an arbitrary 3D vector using quaternions.
+
+The entire process can be separated into the following steps:
+
+1. Normalize the rotation axis:
+
+$$
+    \vec{n}
+    =
+    \frac{\vec{a}}{|\vec{a}|},
+    \qquad
+    |\vec{a}|\neq0
+$$
+
+2. Represent the original 3D vector as a pure quaternion:
+
+$$
+    p=(0,\vec{v})
+$$
+
+3. Construct a unit quaternion representing the desired rotation:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+4. Calculate the conjugate of the rotation quaternion:
+
+$$
+    q^*
+    =
+    \left(
+        \cos\frac{\theta}{2},
+        -\vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+5. Perform the quaternion rotation operation:
+
+$$
+    \boxed{
+        p'=qpq^*
+    }
+$$
+
+6. Extract the vector component of the resulting pure quaternion:
+
+$$
+    p'=(0,\vec{v}')
+$$
+
+We have also mathematically proven that:
+
+- The quaternion sandwich product produces a pure quaternion when rotating a pure quaternion using a unit quaternion.
+- Quaternion rotation produces exactly the same result as Rodrigues' rotation formula.
+- The physical 3D rotation angle is twice the angle used to construct the rotation quaternion.
+- Quaternion rotations preserve the magnitude of the original 3D vector.
+- The original vector does not need to be normalized in order to be rotated.
+
+However, there is one more interesting property that I want you to understand before we start combining multiple quaternion rotations.
+
+Let's imagine that instead of using our rotation quaternion $q$, we reverse the signs of all 4 of its components, giving us:
+
+$$
+    -q=(-w,-x,-y,-z)
+$$
+
+Would this quaternion represent a different 3D rotation?
+
+Interestingly enough, the answer is no.
+
+And this is exactly what we are going to mathematically prove in the next section.
+
+
 
 
 
