@@ -8348,6 +8348,1529 @@ Interestingly enough, the answer is no.
 And this is exactly what we are going to mathematically prove in the next section.
 
 
+## 5.6. Equivalent Rotation Quaternions
+
+In the previous section, we mathematically proved that we can rotate an arbitrary 3D vector using the following quaternion rotation formula:
+
+$$
+    p'=qpq^*
+$$
+
+Where:
+
+- $p=(0,\vec{v})$ is our pure quaternion representing the original 3D vector.
+- $q$ is our unit quaternion representing the desired 3D rotation.
+- $q^*$ is the conjugate of our rotation quaternion.
+- $p'=(0,\vec{v}')$ is our resulting pure quaternion representing the rotated 3D vector.
+
+But there is one interesting property of rotation quaternions that might not seem intuitive at first.
+
+Let's take an arbitrary unit quaternion:
+
+$$
+    q=(w,x,y,z)
+$$
+
+And let's construct another quaternion by reversing the signs of all 4 of its components:
+
+$$
+    -q=(-w,-x,-y,-z)
+$$
+
+Clearly, these are 2 mathematically different quaternions:
+
+$$
+    q\neq-q
+$$
+
+However, when used to rotate a 3D vector, both of these quaternions produce exactly the same result.
+
+In other words:
+
+$$
+    \boxed{
+        q \text{ and } -q
+        \text{ represent the same 3D rotation}
+    }
+$$
+
+How is this possible?
+
+Let's mathematically prove it first and then try to understand its geometrical meaning.
+
+
+### 5.6.1. Proving That Opposite Quaternions Represent the Same Rotation
+
+Let's take our original rotation quaternion:
+
+$$
+    q=(w,\vec{u})
+$$
+
+Its conjugate:
+
+$$
+    q^*=(w,-\vec{u})
+$$
+
+And our pure quaternion representing the original 3D vector:
+
+$$
+    p=(0,\vec{v})
+$$
+
+Using our original rotation quaternion, we would perform the following rotation operation:
+
+$$
+    p'_1=qpq^*
+$$
+
+Now let's construct another rotation quaternion by reversing the signs of all of the components of our original rotation quaternion:
+
+$$
+    -q=(-w,-\vec{u})
+$$
+
+Before using this quaternion to perform a rotation, let's verify that it is also a unit quaternion.
+
+Remember our quaternion magnitude formula:
+
+$$
+    |q|=\sqrt{w^2+x^2+y^2+z^2}
+$$
+
+Calculating the magnitude of our negated quaternion:
+
+$$
+    |-q|
+    =
+    \sqrt{
+        (-w)^2+
+        (-x)^2+
+        (-y)^2+
+        (-z)^2
+    }
+$$
+
+Remember that squaring a negative real number produces the same result as squaring its positive counterpart.
+
+Therefore:
+
+$$
+    |-q|
+    =
+    \sqrt{
+        w^2+x^2+y^2+z^2
+    }
+$$
+
+Which gives us:
+
+$$
+    |-q|=|q|
+$$
+
+And since our original rotation quaternion is a unit quaternion:
+
+$$
+    \boxed{
+        |-q|=1
+    }
+$$
+
+Great! We have proven that reversing the signs of all 4 quaternion components does not change its magnitude.
+
+Therefore, our negated quaternion is also a valid unit quaternion that can be used to represent a 3D rotation.
+
+
+#### 5.6.1.1. Calculating the Conjugate of a Negated Quaternion
+
+Remember that when calculating the conjugate of a quaternion, we preserve the sign of its scalar component and reverse the signs of its imaginary components.
+
+Our negated quaternion is:
+
+$$
+    -q=(-w,-\vec{u})
+$$
+
+Calculating its conjugate:
+
+$$
+    (-q)^*
+    =
+    (-w,-(-\vec{u}))
+$$
+
+Simplifying our negative signs:
+
+$$
+    (-q)^*=(-w,\vec{u})
+$$
+
+Now let's return to the conjugate of our original quaternion:
+
+$$
+    q^*=(w,-\vec{u})
+$$
+
+What happens if we reverse the signs of all of its components?
+
+$$
+    -q^*=(-w,\vec{u})
+$$
+
+Notice that we have obtained exactly the same quaternion.
+
+Therefore:
+
+$$
+    \boxed{
+        (-q)^*=-q^*
+    }
+$$
+
+In other words, it does not matter whether we first negate a quaternion and then calculate its conjugate, or first calculate its conjugate and then negate it.
+
+Both operations produce exactly the same result.
+
+
+#### 5.6.1.2. Performing the Quaternion Rotation
+
+Using our negated rotation quaternion, let's perform the following quaternion rotation operation:
+
+$$
+    p'_2=(-q)p(-q)^*
+$$
+
+From our previous calculations, we know that:
+
+$$
+    (-q)^*=-q^*
+$$
+
+Substituting this value into our quaternion rotation formula:
+
+$$
+    p'_2=(-q)p(-q^*)
+$$
+
+Now remember that negating a quaternion is equivalent to multiplying all of its components by a real scalar value of $-1$.
+
+Therefore:
+
+$$
+    -q=(-1)q
+$$
+
+And:
+
+$$
+    -q^*=(-1)q^*
+$$
+
+Substituting these expressions:
+
+$$
+    p'_2=
+    ((-1)q)p((-1)q^*)
+$$
+
+Remember that real scalar values commute with quaternions.
+
+This means that we can move both of our real scalar values outside of our quaternion multiplication without changing the order of the quaternion operands:
+
+$$
+    p'_2=
+    (-1)(-1)qpq^*
+$$
+
+And we know that:
+
+$$
+    (-1)(-1)=1
+$$
+
+Therefore:
+
+$$
+    p'_2=1\cdot qpq^*
+$$
+
+Which simplifies to:
+
+$$
+    \boxed{
+        p'_2=qpq^*
+    }
+$$
+
+But remember that when using our original rotation quaternion, we had:
+
+$$
+    p'_1=qpq^*
+$$
+
+Comparing both of our resulting quaternions:
+
+$$
+    p'_1=qpq^*
+$$
+
+$$
+    p'_2=qpq^*
+$$
+
+We can conclude that:
+
+$$
+    \boxed{
+        p'_1=p'_2
+    }
+$$
+
+Or, expressing this mathematical relationship directly:
+
+$$
+    \boxed{
+        qpq^*=(-q)p(-q)^*
+    }
+$$
+
+And there we have it!
+
+We have just mathematically proven that our original rotation quaternion $q$ and its negated counterpart $-q$ produce exactly the same rotation for any original 3D vector.
+
+Keep in mind that we have not proven that these 2 quaternions are mathematically equal.
+
+They are still different quaternions:
+
+$$
+    q\neq-q
+$$
+
+What we have proven is that the 3D rotations represented by these 2 quaternions are equivalent.
+
+
+### 5.6.2. Understanding Equivalent Rotation Quaternions Using Rotation Angles
+
+Now that we have mathematically proven that $q$ and $-q$ represent the same 3D rotation, let's try to understand why this happens from the perspective of our rotation angles.
+
+Remember our rotation quaternion construction formula:
+
+$$
+    q(\theta)
+    =
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Where:
+
+- $\vec{n}$ is our normalized rotation axis.
+- $\theta$ is our desired physical 3D rotation angle.
+
+Now imagine that instead of rotating our original vector by an angle of $\theta$, we rotate it by:
+
+$$
+    \theta+360^\circ
+$$
+
+Would our original vector end up in a different position?
+
+No.
+
+Rotating a vector by an additional $360^\circ$ around the same rotation axis means performing one additional full revolution.
+
+After completing this revolution, our vector returns to exactly the same position.
+
+For example, rotating a vector by $90^\circ$ produces the same final result as rotating it by:
+
+$$
+    90^\circ+360^\circ=450^\circ
+$$
+
+Even though these are 2 different rotation angles, their resulting 3D rotations are equivalent.
+
+Let's see how this mathematical relationship is represented using quaternions.
+
+
+#### 5.6.2.1. Constructing a Quaternion Using an Additional Full Rotation
+
+Our original rotation quaternion is:
+
+$$
+    q(\theta)
+    =
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Now let's construct another rotation quaternion using our modified rotation angle:
+
+$$
+    \theta'=\theta+360^\circ
+$$
+
+Using our quaternion construction formula:
+
+$$
+    q(\theta')
+    =
+    \left(
+        \cos\frac{\theta'}{2},
+        \vec{n}\sin\frac{\theta'}{2}
+    \right)
+$$
+
+Substituting our modified rotation angle:
+
+$$
+    q(\theta+360^\circ)
+    =
+    \left(
+        \cos\frac{\theta+360^\circ}{2},
+        \vec{n}\sin\frac{\theta+360^\circ}{2}
+    \right)
+$$
+
+Separating our half-angle terms:
+
+$$
+    q(\theta+360^\circ)
+    =
+    \left(
+        \cos\left(\frac{\theta}{2}+180^\circ\right),
+        \vec{n}
+        \sin\left(\frac{\theta}{2}+180^\circ\right)
+    \right)
+$$
+
+Notice something interesting.
+
+Even though we added $360^\circ$ to our physical 3D rotation angle, we have only added $180^\circ$ to our angle in quaternion space.
+
+Remember the following trigonometric identities:
+
+$$
+    \cos(\alpha+180^\circ)=-\cos\alpha
+$$
+
+And:
+
+$$
+    \sin(\alpha+180^\circ)=-\sin\alpha
+$$
+
+In our particular situation:
+
+$$
+    \alpha=\frac{\theta}{2}
+$$
+
+Therefore:
+
+$$
+    \cos\left(\frac{\theta}{2}+180^\circ\right)
+    =
+    -\cos\frac{\theta}{2}
+$$
+
+And:
+
+$$
+    \sin\left(\frac{\theta}{2}+180^\circ\right)
+    =
+    -\sin\frac{\theta}{2}
+$$
+
+Substituting these values into our rotation quaternion:
+
+$$
+    q(\theta+360^\circ)
+    =
+    \left(
+        -\cos\frac{\theta}{2},
+        -\vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Factoring out our negative sign:
+
+$$
+    q(\theta+360^\circ)
+    =
+    -
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+But the quaternion inside our parentheses is our original rotation quaternion $q(\theta)$.
+
+Therefore:
+
+$$
+    \boxed{
+        q(\theta+360^\circ)=-q(\theta)
+    }
+$$
+
+Great!
+
+Now we can understand the equivalence between $q$ and $-q$ from another perspective.
+
+Adding one full revolution to our desired physical 3D rotation angle reverses the signs of all 4 components of our rotation quaternion.
+
+However, performing one additional full revolution does not change the final orientation of our rotated vector.
+
+This is why both $q$ and $-q$ represent the same physical 3D rotation.
+
+
+#### 5.6.2.2. What Happens After a 720-Degree Rotation?
+
+Now let's take this idea one step further.
+
+What happens if instead of adding $360^\circ$ to our original rotation angle, we add $720^\circ$?
+
+Our modified rotation angle becomes:
+
+$$
+    \theta'=\theta+720^\circ
+$$
+
+Using our quaternion construction formula:
+
+$$
+    q(\theta+720^\circ)
+    =
+    \left(
+        \cos\frac{\theta+720^\circ}{2},
+        \vec{n}\sin\frac{\theta+720^\circ}{2}
+    \right)
+$$
+
+Separating our half-angle terms:
+
+$$
+    q(\theta+720^\circ)
+    =
+    \left(
+        \cos\left(\frac{\theta}{2}+360^\circ\right),
+        \vec{n}
+        \sin\left(\frac{\theta}{2}+360^\circ\right)
+    \right)
+$$
+
+Remember that both sine and cosine functions repeat their values every $360^\circ$:
+
+$$
+    \cos(\alpha+360^\circ)=\cos\alpha
+$$
+
+And:
+
+$$
+    \sin(\alpha+360^\circ)=\sin\alpha
+$$
+
+Therefore:
+
+$$
+    q(\theta+720^\circ)
+    =
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        q(\theta+720^\circ)=q(\theta)
+    }
+$$
+
+Notice the difference between these 2 mathematical relationships:
+
+$$
+    q(\theta+360^\circ)=-q(\theta)
+$$
+
+And:
+
+$$
+    q(\theta+720^\circ)=q(\theta)
+$$
+
+After performing an additional $360^\circ$ rotation, our physical orientation returns to its original state, but our rotation quaternion becomes its negated counterpart.
+
+After performing an additional $720^\circ$ rotation, both our physical orientation and our rotation quaternion return to their original states.
+
+Let's summarize these relationships:
+
+| Physical 3D rotation angle | Resulting rotation quaternion |
+|---|---|
+| $\theta$ | $q$ |
+| $\theta+360^\circ$ | $-q$ |
+| $\theta+720^\circ$ | $q$ |
+| $\theta+1080^\circ$ | $-q$ |
+| $\theta+1440^\circ$ | $q$ |
+
+So we can say that:
+
+- Physical 3D rotations repeat every $360^\circ$.
+- Rotation quaternion components constructed around a fixed normalized axis repeat every $720^\circ$.
+
+And once again, this difference exists because we use half of our desired physical 3D rotation angle when constructing a rotation quaternion.
+
+
+### 5.6.3. Geometrical Interpretation
+
+Remember from [Section 5.4.1.](#541-geometric-interpretation-of-a-rotation-quaternion) that for a fixed normalized rotation axis $\vec{n}$, we can geometrically interpret a rotation quaternion using a unit circle in quaternion space.
+
+We constructed our quaternion using:
+
+$$
+    q=(\cos\alpha,\vec{n}\sin\alpha)
+$$
+
+Where:
+
+$$
+    \alpha=\frac{\theta}{2}
+$$
+
+Let's imagine this unit circle once again:
+
+                         Imaginary direction (n)
+                                  ^
+                                  |
+                                  |         q
+                                  |        *
+                                  |       /
+                                  |      /
+                                  |     /
+                                  |    / α
+    ------------------------------O----------------------> Real axis
+                                 /|
+                                / |
+                               /  |
+                              /   |
+                             *    |
+                            -q    |
+                                  |
+
+Our quaternion $q$ has the following coordinates on this circle:
+
+$$
+    q=(\cos\alpha,\vec{n}\sin\alpha)
+$$
+
+While our negated quaternion has the following coordinates:
+
+$$
+    -q=(-\cos\alpha,-\vec{n}\sin\alpha)
+$$
+
+Notice that these 2 quaternions are located on exactly opposite sides of our unit circle.
+
+The difference between their angles in quaternion space is:
+
+$$
+    180^\circ
+$$
+
+However, remember that the physical 3D rotation angle is twice the quaternion angle:
+
+$$
+    \theta=2\alpha
+$$
+
+Therefore, the difference between their represented physical rotation angles is:
+
+$$
+    2\cdot180^\circ=360^\circ
+$$
+
+And since a physical rotation of an additional $360^\circ$ does not change the final orientation of an object, both quaternions represent exactly the same 3D rotation.
+
+Keep in mind that this unit circle is only a 2D cross-section of our entire unit quaternion space.
+
+In reality, a quaternion consists of 4 components:
+
+$$
+    q=(w,x,y,z)
+$$
+
+And all unit quaternions satisfy the following mathematical condition:
+
+$$
+    w^2+x^2+y^2+z^2=1
+$$
+
+Similarly to how the equation:
+
+$$
+    x^2+y^2=1
+$$
+
+Describes a unit circle in 2D space, and:
+
+$$
+    x^2+y^2+z^2=1
+$$
+
+Describes the surface of a unit sphere in 3D space, the equation:
+
+$$
+    w^2+x^2+y^2+z^2=1
+$$
+
+Describes a **3-sphere** in 4-dimensional space.
+
+Mathematically, this is commonly denoted as:
+
+$$
+    S^3
+$$
+
+Do not confuse the name 3-sphere with an ordinary sphere in our physical 3D space.
+
+An ordinary sphere's surface is a 2-sphere, denoted as $S^2$, because its surface is 2-dimensional even though it exists in 3-dimensional space.
+
+Similarly, the surface described by our unit quaternion equation is 3-dimensional, even though it exists in 4-dimensional space.
+
+Every unit quaternion corresponds to a point on this 3-sphere.
+
+For every point representing a particular 3D rotation:
+
+$$
+    q=(w,x,y,z)
+$$
+
+There is another point located on exactly the opposite side of the 3-sphere:
+
+$$
+    -q=(-w,-x,-y,-z)
+$$
+
+These opposite points are called **antipodal points**.
+
+Because each pair of antipodal unit quaternions represents the same physical 3D rotation, mathematicians say that unit quaternions form a **double cover** of the space of 3D rotations.
+
+In other words, every possible 3D rotation can be represented by exactly 2 unit quaternions:
+
+$$
+    \boxed{
+        q
+        \qquad\text{and}\qquad
+        -q
+    }
+$$
+
+You do not need to understand the more advanced mathematics behind the 3-sphere or the double cover in order to implement our camera.
+
+For now, the important thing to understand is that 2 different points in unit quaternion space can represent exactly the same physical 3D orientation.
+
+
+### 5.6.4. Numerical Example
+
+Let's take a relatively simple numerical example to verify everything that we have learned throughout this section.
+
+Let's rotate the following vector:
+
+$$
+    \vec{v}=(1,0,0)
+$$
+
+Around our positive Z axis:
+
+$$
+    \vec{n}=(0,0,1)
+$$
+
+By the following 2 rotation angles:
+
+$$
+    \theta_1=90^\circ
+$$
+
+And:
+
+$$
+    \theta_2=450^\circ
+$$
+
+Notice that:
+
+$$
+    \theta_2=\theta_1+360^\circ
+$$
+
+Based on our previous mathematical derivations, we expect both rotation quaternions to produce exactly the same rotated 3D vector.
+
+
+#### 5.6.4.1. Constructing Our First Rotation Quaternion
+
+Our first rotation angle is:
+
+$$
+    \theta_1=90^\circ
+$$
+
+Calculating its half-angle:
+
+$$
+    \frac{\theta_1}{2}=45^\circ
+$$
+
+We know that:
+
+$$
+    \cos45^\circ=\frac{\sqrt{2}}{2}
+$$
+
+And:
+
+$$
+    \sin45^\circ=\frac{\sqrt{2}}{2}
+$$
+
+Substituting our values into our rotation quaternion construction formula:
+
+$$
+    q_1
+    =
+    \left(
+        \frac{\sqrt{2}}{2},
+        (0,0,1)\frac{\sqrt{2}}{2}
+    \right)
+$$
+
+Performing scalar multiplication:
+
+$$
+    \boxed{
+        q_1
+        =
+        \left(
+            \frac{\sqrt{2}}{2},
+            0,
+            0,
+            \frac{\sqrt{2}}{2}
+        \right)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    q_1
+    =
+    \frac{\sqrt{2}}{2}
+    +
+    \frac{\sqrt{2}}{2}k
+$$
+
+
+#### 5.6.4.2. Constructing Our Second Rotation Quaternion
+
+Our second rotation angle is:
+
+$$
+    \theta_2=450^\circ
+$$
+
+Calculating its half-angle:
+
+$$
+    \frac{\theta_2}{2}=225^\circ
+$$
+
+We know that:
+
+$$
+    \cos225^\circ=-\frac{\sqrt{2}}{2}
+$$
+
+And:
+
+$$
+    \sin225^\circ=-\frac{\sqrt{2}}{2}
+$$
+
+Substituting our values into our rotation quaternion construction formula:
+
+$$
+    q_2
+    =
+    \left(
+        -\frac{\sqrt{2}}{2},
+        (0,0,1)\left(-\frac{\sqrt{2}}{2}\right)
+    \right)
+$$
+
+Performing scalar multiplication:
+
+$$
+    \boxed{
+        q_2
+        =
+        \left(
+            -\frac{\sqrt{2}}{2},
+            0,
+            0,
+            -\frac{\sqrt{2}}{2}
+        \right)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    q_2
+    =
+    -\frac{\sqrt{2}}{2}
+    -
+    \frac{\sqrt{2}}{2}k
+$$
+
+Comparing both of our rotation quaternions:
+
+$$
+    q_1
+    =
+    \left(
+        \frac{\sqrt{2}}{2},
+        0,
+        0,
+        \frac{\sqrt{2}}{2}
+    \right)
+$$
+
+$$
+    q_2
+    =
+    \left(
+        -\frac{\sqrt{2}}{2},
+        0,
+        0,
+        -\frac{\sqrt{2}}{2}
+    \right)
+$$
+
+We can clearly see that:
+
+$$
+    \boxed{
+        q_2=-q_1
+    }
+$$
+
+Which is exactly what we expected.
+
+
+#### 5.6.4.3. Rotating Our Vector Using the First Quaternion
+
+First of all, let's represent our original 3D vector as a pure quaternion:
+
+$$
+    p=(0,1,0,0)
+$$
+
+Or:
+
+$$
+    p=i
+$$
+
+Let's also calculate the conjugate of our first rotation quaternion:
+
+$$
+    q_1^*
+    =
+    \frac{\sqrt{2}}{2}
+    -
+    \frac{\sqrt{2}}{2}k
+$$
+
+Using our quaternion rotation formula:
+
+$$
+    p'_1=q_1pq_1^*
+$$
+
+Substituting our quaternions:
+
+$$
+    p'_1
+    =
+    \left(
+        \frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}k
+    \right)
+    i
+    \left(
+        \frac{\sqrt{2}}{2}
+        -
+        \frac{\sqrt{2}}{2}k
+    \right)
+$$
+
+First, let's calculate $q_1p$:
+
+$$
+    q_1p
+    =
+    \frac{\sqrt{2}}{2}i
+    +
+    \frac{\sqrt{2}}{2}ki
+$$
+
+Remember that:
+
+$$
+    ki=j
+$$
+
+Therefore:
+
+$$
+    q_1p
+    =
+    \frac{\sqrt{2}}{2}i
+    +
+    \frac{\sqrt{2}}{2}j
+$$
+
+Now let's multiply our resulting quaternion by $q_1^*$:
+
+$$
+    p'_1
+    =
+    \left(
+        \frac{\sqrt{2}}{2}i
+        +
+        \frac{\sqrt{2}}{2}j
+    \right)
+    \left(
+        \frac{\sqrt{2}}{2}
+        -
+        \frac{\sqrt{2}}{2}k
+    \right)
+$$
+
+Expanding our multiplication:
+
+$$
+    p'_1
+    =
+    \frac{1}{2}i
+    -
+    \frac{1}{2}ik
+    +
+    \frac{1}{2}j
+    -
+    \frac{1}{2}jk
+$$
+
+Remember our quaternion imaginary unit multiplication rules:
+
+$$
+    ik=-j
+$$
+
+And:
+
+$$
+    jk=i
+$$
+
+Substituting these values:
+
+$$
+    p'_1
+    =
+    \frac{1}{2}i
+    +
+    \frac{1}{2}j
+    +
+    \frac{1}{2}j
+    -
+    \frac{1}{2}i
+$$
+
+Combining all of our identical terms:
+
+$$
+    p'_1=0i+1j
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        p'_1=j
+    }
+$$
+
+Or:
+
+$$
+    p'_1=(0,0,1,0)
+$$
+
+Extracting our vector component:
+
+$$
+    \boxed{
+        \vec{v}'_1=(0,1,0)
+    }
+$$
+
+
+#### 5.6.4.4. Rotating Our Vector Using the Second Quaternion
+
+Now let's perform the exact same operation using our second rotation quaternion:
+
+$$
+    q_2
+    =
+    -\frac{\sqrt{2}}{2}
+    -
+    \frac{\sqrt{2}}{2}k
+$$
+
+Calculating its conjugate:
+
+$$
+    q_2^*
+    =
+    -\frac{\sqrt{2}}{2}
+    +
+    \frac{\sqrt{2}}{2}k
+$$
+
+Our original pure quaternion remains unchanged:
+
+$$
+    p=i
+$$
+
+Using our quaternion rotation formula:
+
+$$
+    p'_2=q_2pq_2^*
+$$
+
+Substituting our quaternions:
+
+$$
+    p'_2
+    =
+    \left(
+        -\frac{\sqrt{2}}{2}
+        -
+        \frac{\sqrt{2}}{2}k
+    \right)
+    i
+    \left(
+        -\frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}k
+    \right)
+$$
+
+First, let's calculate $q_2p$:
+
+$$
+    q_2p
+    =
+    -\frac{\sqrt{2}}{2}i
+    -
+    \frac{\sqrt{2}}{2}ki
+$$
+
+Since:
+
+$$
+    ki=j
+$$
+
+We get:
+
+$$
+    q_2p
+    =
+    -\frac{\sqrt{2}}{2}i
+    -
+    \frac{\sqrt{2}}{2}j
+$$
+
+Now let's multiply our resulting quaternion by $q_2^*$:
+
+$$
+    p'_2
+    =
+    \left(
+        -\frac{\sqrt{2}}{2}i
+        -
+        \frac{\sqrt{2}}{2}j
+    \right)
+    \left(
+        -\frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}k
+    \right)
+$$
+
+Expanding our multiplication:
+
+$$
+    p'_2
+    =
+    \frac{1}{2}i
+    -
+    \frac{1}{2}ik
+    +
+    \frac{1}{2}j
+    -
+    \frac{1}{2}jk
+$$
+
+Notice something interesting.
+
+We have obtained exactly the same mathematical expression as we obtained when rotating our original vector using our first rotation quaternion.
+
+Using our quaternion imaginary unit multiplication rules:
+
+$$
+    ik=-j
+$$
+
+And:
+
+$$
+    jk=i
+$$
+
+We get:
+
+$$
+    p'_2
+    =
+    \frac{1}{2}i
+    +
+    \frac{1}{2}j
+    +
+    \frac{1}{2}j
+    -
+    \frac{1}{2}i
+$$
+
+Combining our identical terms:
+
+$$
+    \boxed{
+        p'_2=j
+    }
+$$
+
+Or:
+
+$$
+    p'_2=(0,0,1,0)
+$$
+
+Extracting our vector component:
+
+$$
+    \boxed{
+        \vec{v}'_2=(0,1,0)
+    }
+$$
+
+
+#### 5.6.4.5. Comparing Our Results
+
+Let's compare both of our rotations:
+
+| Property | First rotation | Second rotation |
+|---|---|---|
+| Rotation angle | $90^\circ$ | $450^\circ$ |
+| Quaternion half-angle | $45^\circ$ | $225^\circ$ |
+| Rotation quaternion | $q$ | $-q$ |
+| Original vector | $(1,0,0)$ | $(1,0,0)$ |
+| Rotated vector | $(0,1,0)$ | $(0,1,0)$ |
+
+Even though we used 2 mathematically different rotation quaternions, we obtained exactly the same rotated 3D vector:
+
+$$
+    \boxed{
+        \vec{v}'_1=\vec{v}'_2
+    }
+$$
+
+Great! Our numerical example confirms what we have mathematically proven earlier.
+
+
+### 5.6.5. Negating a Quaternion vs. Conjugating a Quaternion
+
+Before moving forward, I want to make sure that you do not confuse the following 2 mathematical operations:
+
+- Negating a quaternion.
+- Calculating the conjugate of a quaternion.
+
+Let's take an arbitrary unit rotation quaternion:
+
+$$
+    q=(w,x,y,z)
+$$
+
+Negating our quaternion gives us:
+
+$$
+    -q=(-w,-x,-y,-z)
+$$
+
+While calculating its conjugate gives us:
+
+$$
+    q^*=(w,-x,-y,-z)
+$$
+
+Notice that the difference between these 2 mathematical operations is what happens to our scalar component.
+
+When negating a quaternion, we reverse the signs of all 4 of its components.
+
+When calculating its conjugate, we reverse the signs of only its 3 imaginary components.
+
+But more importantly, these 2 mathematical operations have different geometrical meanings.
+
+
+#### 5.6.5.1. Negating a Rotation Quaternion
+
+Remember what we have proven throughout this section:
+
+$$
+    \boxed{
+        qpq^*=(-q)p(-q)^*
+    }
+$$
+
+Negating our rotation quaternion does not change the physical 3D rotation that it represents.
+
+
+#### 5.6.5.2. Conjugating a Rotation Quaternion
+
+Remember our rotation quaternion:
+
+$$
+    q
+    =
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Calculating its conjugate:
+
+$$
+    q^*
+    =
+    \left(
+        \cos\frac{\theta}{2},
+        -\vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+Remember the following trigonometric identities:
+
+$$
+    \cos(-\alpha)=\cos\alpha
+$$
+
+And:
+
+$$
+    \sin(-\alpha)=-\sin\alpha
+$$
+
+Using these identities, we can rewrite our quaternion conjugate as:
+
+$$
+    q^*
+    =
+    \left(
+        \cos\left(-\frac{\theta}{2}\right),
+        \vec{n}\sin\left(-\frac{\theta}{2}\right)
+    \right)
+$$
+
+Notice that this is exactly our rotation quaternion construction formula, but with a negative rotation angle.
+
+Therefore:
+
+$$
+    \boxed{
+        q^*(\theta)=q(-\theta)
+    }
+$$
+
+Since our rotation quaternion is a unit quaternion:
+
+$$
+    q^{-1}=q^*
+$$
+
+Which means that the conjugate of our rotation quaternion represents its inverse rotation.
+
+For example, if our original rotation quaternion represents a rotation of $90^\circ$ around the positive Z axis, its conjugate represents a rotation of $-90^\circ$ around the same axis.
+
+Let's summarize the differences:
+
+| Quaternion | Components | Represented 3D rotation |
+|---|---|---|
+| $q$ | $(w,x,y,z)$ | Original rotation |
+| $-q$ | $(-w,-x,-y,-z)$ | Same rotation |
+| $q^*$ | $(w,-x,-y,-z)$ | Inverse rotation |
+| $-q^*$ | $(-w,x,y,z)$ | Same inverse rotation |
+
+This distinction will become particularly important when we start constructing our camera's view matrix, because we will need to calculate the inverse of our camera's orientation rather than simply negate its quaternion.
+
+
+### 5.6.6. Why Is This Important for Our Camera?
+
+At this point, you might be wondering why we need to understand that 2 different quaternions can represent the same 3D rotation.
+
+For our interactive camera, we will store its orientation using a unit quaternion.
+
+Let's imagine that at some point our camera's orientation is represented by:
+
+$$
+    q_{\text{camera}}
+    =
+    (w,x,y,z)
+$$
+
+And at another point, its orientation is represented by:
+
+$$
+    q'_{\text{camera}}
+    =
+    (-w,-x,-y,-z)
+$$
+
+If we simply compare all 4 components of these quaternions, they might appear to represent completely different camera orientations.
+
+However, as we now know:
+
+$$
+    q'_{\text{camera}}=-q_{\text{camera}}
+$$
+
+Which means that both quaternions represent exactly the same camera orientation.
+
+Both of them will produce the same:
+
+- Camera forward direction.
+- Camera up direction.
+- Camera right direction.
+- Camera position, when rotating the same orbit offset around our target.
+- Camera view matrix, assuming the same camera position.
+
+Therefore, when comparing 2 camera orientations, comparing their quaternion components directly is not always enough.
+
+We need to distinguish between comparing quaternions as mathematical objects and comparing the physical 3D rotations that they represent.
+
+This property also becomes particularly important when interpolating between 2 camera orientations.
+
+Interpolation means gradually moving from one orientation to another instead of changing it instantaneously.
+
+Since $q$ and $-q$ represent the same orientation but are located on opposite sides of our unit quaternion space, choosing which quaternion representation to interpolate towards can affect the path taken during the transition.
+
+We will not be implementing quaternion interpolation in this lesson, so I will not elaborate any further on this topic.
+
+For now, just remember that different quaternion components do not necessarily mean different physical 3D orientations.
+
+
+### 5.6.7. Summary
+
+Throughout this section, we learned that every 3D rotation can be represented by 2 different unit quaternions:
+
+$$
+    \boxed{
+        q
+        \qquad\text{and}\qquad
+        -q
+    }
+$$
+
+Even though:
+
+$$
+    q\neq-q
+$$
+
+Both quaternions produce exactly the same rotation when used in our quaternion sandwich product:
+
+$$
+    \boxed{
+        qpq^*=(-q)p(-q)^*
+    }
+$$
+
+We also mathematically proven that adding $360^\circ$ to our physical rotation angle reverses the signs of all 4 components of our rotation quaternion:
+
+$$
+    \boxed{
+        q(\theta+360^\circ)=-q(\theta)
+    }
+$$
+
+While adding $720^\circ$ returns our original rotation quaternion:
+
+$$
+    \boxed{
+        q(\theta+720^\circ)=q(\theta)
+    }
+$$
+
+We learned that:
+
+- Physical 3D rotations repeat every $360^\circ$.
+- Rotation quaternion components constructed around a fixed normalized axis repeat every $720^\circ$.
+- Opposite unit quaternions represent the same physical 3D rotation.
+- Unit quaternions form a double cover of the space of 3D rotations.
+- Negating a rotation quaternion preserves its represented rotation.
+- Conjugating a unit rotation quaternion produces its inverse rotation.
+
+At this point, we know how to construct a quaternion representing a single rotation, how to use it to rotate an arbitrary 3D vector, and why different quaternions can represent equivalent rotations.
+
+But remember that our interactive camera will not be limited to performing a single rotation.
+
+Every time we move our mouse, we will construct new rotation quaternions representing changes to our camera's orientation.
+
+So how do we combine these new rotations with the camera's existing orientation?
+
+Do we need to rotate our camera vectors separately for every individual rotation that has happened since our application started?
+
+Or can we somehow combine all of these rotations into a single rotation quaternion?
+
+Fortunately for us, quaternion multiplication allows us to do exactly that.
+
+And this is what we are going to learn in the next section.
+
+
 
 
 
