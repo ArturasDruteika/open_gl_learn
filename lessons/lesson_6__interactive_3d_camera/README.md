@@ -6382,6 +6382,36 @@ $$
 
 However, quaternion multiplication alone does not generally produce another pure quaternion. In other words, the resulting quaternion might contain a non-zero scalar component.
 
+Let's represent our rotation quaternion using scalar and vector components:
+
+$$
+    q=(w,\vec{u})
+$$
+
+Multiplying our rotation quaternion by our pure quaternion:
+
+$$
+    qp=(w,\vec{u})(0,\vec{v})
+$$
+
+Using our quaternion multiplication formula, we get:
+
+$$
+    qp=
+    \left(
+        -\vec{u}\cdot\vec{v},
+        w\vec{v}+\vec{u}\times\vec{v}
+    \right)
+$$
+
+Notice that our resulting quaternion contains the following scalar component:
+
+$$
+    -\vec{u}\cdot\vec{v}
+$$
+
+Which is not necessarily equal to zero.
+
 Remember that in order to represent an ordinary 3D vector as a quaternion, its scalar component must be equal to zero.
 
 Instead, we perform the following mathematical operation:
@@ -6407,6 +6437,68 @@ $$
         p'=qpq^*
     }
 $$
+
+But why does multiplying our intermediate quaternion by the conjugate of our rotation quaternion produce a pure quaternion?
+
+Let's calculate the conjugate of our resulting quaternion:
+
+$$
+    (p')^*=(qpq^*)^*
+$$
+
+Using the mathematical property that the conjugate of a quaternion product reverses the order of its operands:
+
+$$
+    (p')^*=(q^*)^*p^*q^*
+$$
+
+Remember that conjugating a quaternion twice returns the original quaternion:
+
+$$
+    (q^*)^*=q
+$$
+
+Therefore:
+
+$$
+    (p')^*=qp^*q^*
+$$
+
+Since our original quaternion $p$ is a pure quaternion, its conjugate is equal to its negation:
+
+$$
+    p^*=-p
+$$
+
+Substituting this relationship:
+
+$$
+    (p')^*=q(-p)q^*
+$$
+
+Moving our negative sign outside of our quaternion multiplication:
+
+$$
+    (p')^*=-qpq^*
+$$
+
+But remember that:
+
+$$
+    p'=qpq^*
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        (p')^*=-p'
+    }
+$$
+
+The conjugate of a quaternion is equal to its negation only when its scalar component is equal to zero.
+
+This means that we have mathematically proven that our resulting quaternion will once again be a pure quaternion.
 
 The resulting quaternion will have the following form:
 
