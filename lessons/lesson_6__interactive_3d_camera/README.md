@@ -9963,6 +9963,1368 @@ Fortunately for us, quaternion multiplication allows us to do exactly that.
 And this is what we are going to learn in the next section.
 
 
+## 5.7. Combining Quaternion Rotations
+
+So far, we have learned how to construct a quaternion that represents a single 3D rotation and how to use it to rotate an arbitrary 3D vector.
+
+But remember that our interactive camera will not be limited to performing a single rotation.
+
+Let's imagine that we perform the following sequence of rotations:
+
+1. Rotate our camera by $30^\circ$ around the Y axis.
+2. Rotate our camera by $45^\circ$ around the X axis.
+3. Rotate our camera by $15^\circ$ around the Z axis.
+
+Each of these rotations can be represented using a separate rotation quaternion.
+
+But do we really need to store every single rotation quaternion that has been constructed since our application started?
+
+Imagine what would happen if we continuously moved our mouse for several minutes. We could end up with thousands of individual rotation quaternions.
+
+And every time we wanted to calculate our camera orientation, we would have to apply all of these rotations again.
+
+Fortunately for us, just like with rotation matrices, we can combine multiple quaternion rotations into a single mathematical object.
+
+In the case of quaternions, we do this using **quaternion multiplication**.
+
+
+### 5.7.1. Order of Quaternion Multiplication
+
+Let's imagine that we have an arbitrary 3D vector:
+
+$$
+    \vec{v}
+$$
+
+Which we represent using a pure quaternion:
+
+$$
+    p=(0,\vec{v})
+$$
+
+And we have 2 unit quaternions representing 2 different rotations:
+
+$$
+    q_1
+$$
+
+And:
+
+$$
+    q_2
+$$
+
+Let's say that we want to perform the following operations:
+
+1. Rotate our original vector using $q_1$.
+2. Rotate our resulting vector using $q_2$.
+
+Remember our quaternion rotation formula from [Section 5.5.](#55-rotating-a-vector-using-a-quaternion):
+
+$$
+    p'=qpq^*
+$$
+
+Using this formula, let's mathematically derive how these 2 separate rotations can be combined into a single rotation quaternion.
+
+
+#### 5.7.1.1. Performing the First Rotation
+
+First of all, let's rotate our original vector using our first rotation quaternion $q_1$.
+
+Using our quaternion rotation formula:
+
+$$
+    p_1=q_1pq_1^*
+$$
+
+Our resulting quaternion $p_1$ represents the 3D vector obtained after performing our first rotation:
+
+$$
+    p_1=(0,\vec{v}_1)
+$$
+
+We can visualize this operation like this:
+
+    Original vector                  Rotated vector
+        v                  q₁              v₁
+        ────────────────────────────────►
+
+
+#### 5.7.1.2. Performing the Second Rotation
+
+Now let's rotate our resulting quaternion $p_1$ using our second rotation quaternion $q_2$.
+
+Once again, using our quaternion rotation formula:
+
+$$
+    p_2=q_2p_1q_2^*
+$$
+
+Notice that we are no longer rotating our original quaternion $p$.
+
+Instead, we are rotating the quaternion $p_1$ that represents the result of our first rotation.
+
+We can visualize the entire sequence like this:
+
+    Original vector       First rotation       Second rotation
+          v                     v₁                    v₂
+          ──────────q₁─────────►──────────q₂─────────►
+
+From our previous calculations, we know that:
+
+$$
+    p_1=q_1pq_1^*
+$$
+
+Substituting this expression into our second rotation formula:
+
+$$
+    p_2=q_2(q_1pq_1^*)q_2^*
+$$
+
+Expanding our parentheses:
+
+$$
+    p_2=q_2q_1pq_1^*q_2^*
+$$
+
+Remember that quaternion multiplication is associative.
+
+This means that we can change how our quaternion multiplications are grouped without changing the order of the quaternion operands.
+
+For example:
+
+$$
+    (q_1q_2)q_3=q_1(q_2q_3)
+$$
+
+Using this property, let's regroup our quaternion multiplication:
+
+$$
+    p_2=(q_2q_1)p(q_1^*q_2^*)
+$$
+
+Notice something interesting.
+
+Our original pure quaternion $p$ is once again placed between 2 quaternion expressions.
+
+On its left side, we have:
+
+$$
+    q_2q_1
+$$
+
+And on its right side, we have:
+
+$$
+    q_1^*q_2^*
+$$
+
+This already looks very similar to our original quaternion rotation formula:
+
+$$
+    p'=qpq^*
+$$
+
+But can we express these 2 quaternion products using a single rotation quaternion and its conjugate?
+
+
+#### 5.7.1.3. Conjugate of a Quaternion Product
+
+Before continuing our mathematical derivation, we need to understand one more property of quaternion conjugation.
+
+Let's take 2 arbitrary quaternions:
+
+$$
+    q_1=(a,\vec{b})
+$$
+
+And:
+
+$$
+    q_2=(c,\vec{d})
+$$
+
+Remember our quaternion multiplication formula:
+
+$$
+    q_1q_2
+    =
+    \left(
+        ac-\vec{b}\cdot\vec{d},
+        a\vec{d}+c\vec{b}+\vec{b}\times\vec{d}
+    \right)
+$$
+
+What happens if we calculate the conjugate of this entire quaternion product?
+
+Remember that in order to calculate the conjugate of a quaternion, we preserve its scalar component and reverse the signs of its imaginary components.
+
+Therefore:
+
+$$
+    (q_1q_2)^*
+    =
+    \left(
+        ac-\vec{b}\cdot\vec{d},
+        -a\vec{d}-c\vec{b}-\vec{b}\times\vec{d}
+    \right)
+$$
+
+Now let's separately calculate the conjugates of our original 2 quaternions:
+
+$$
+    q_1^*=(a,-\vec{b})
+$$
+
+And:
+
+$$
+    q_2^*=(c,-\vec{d})
+$$
+
+Let's multiply these 2 conjugates together, but in the reverse order:
+
+$$
+    q_2^*q_1^*
+    =
+    (c,-\vec{d})(a,-\vec{b})
+$$
+
+Using our quaternion multiplication formula:
+
+$$
+    q_2^*q_1^*
+    =
+    \left(
+        ca-(-\vec{d})\cdot(-\vec{b}),
+        c(-\vec{b})
+        +
+        a(-\vec{d})
+        +
+        (-\vec{d})\times(-\vec{b})
+    \right)
+$$
+
+Simplifying our negative signs:
+
+$$
+    q_2^*q_1^*
+    =
+    \left(
+        ca-\vec{d}\cdot\vec{b},
+        -c\vec{b}
+        -
+        a\vec{d}
+        +
+        \vec{d}\times\vec{b}
+    \right)
+$$
+
+Remember that real scalar multiplication is commutative:
+
+$$
+    ca=ac
+$$
+
+The dot product is also commutative:
+
+$$
+    \vec{d}\cdot\vec{b}
+    =
+    \vec{b}\cdot\vec{d}
+$$
+
+However, the cross product is anticommutative:
+
+$$
+    \vec{d}\times\vec{b}
+    =
+    -(\vec{b}\times\vec{d})
+$$
+
+Substituting these mathematical relationships into our expression:
+
+$$
+    q_2^*q_1^*
+    =
+    \left(
+        ac-\vec{b}\cdot\vec{d},
+        -c\vec{b}
+        -
+        a\vec{d}
+        -
+        \vec{b}\times\vec{d}
+    \right)
+$$
+
+Rearranging our vector component terms:
+
+$$
+    q_2^*q_1^*
+    =
+    \left(
+        ac-\vec{b}\cdot\vec{d},
+        -a\vec{d}
+        -
+        c\vec{b}
+        -
+        \vec{b}\times\vec{d}
+    \right)
+$$
+
+Now let's compare this result to our previously calculated conjugate of the quaternion product:
+
+$$
+    (q_1q_2)^*
+    =
+    \left(
+        ac-\vec{b}\cdot\vec{d},
+        -a\vec{d}
+        -
+        c\vec{b}
+        -
+        \vec{b}\times\vec{d}
+    \right)
+$$
+
+Notice that both mathematical expressions are exactly the same.
+
+Therefore:
+
+$$
+    \boxed{
+        (q_1q_2)^*=q_2^*q_1^*
+    }
+$$
+
+Great! We have just mathematically proven that the conjugate of a quaternion product is equal to the product of its individual conjugates multiplied in the reverse order.
+
+Notice that the order of multiplication has changed.
+
+In general:
+
+$$
+    (q_1q_2)^*\neq q_1^*q_2^*
+$$
+
+This is a very important mathematical property, especially when working with multiple quaternion rotations.
+
+
+#### 5.7.1.4. Constructing the Combined Rotation Quaternion
+
+Let's return to our previously derived expression:
+
+$$
+    p_2=(q_2q_1)p(q_1^*q_2^*)
+$$
+
+Using our newly proven quaternion conjugation property:
+
+$$
+    (q_2q_1)^*=q_1^*q_2^*
+$$
+
+Therefore, we can substitute:
+
+$$
+    q_1^*q_2^*=(q_2q_1)^*
+$$
+
+Into our rotation formula:
+
+$$
+    p_2=(q_2q_1)p(q_2q_1)^*
+$$
+
+Now let's introduce a new quaternion:
+
+$$
+    q_{\text{combined}}=q_2q_1
+$$
+
+Substituting this quaternion into our expression:
+
+$$
+    p_2
+    =
+    q_{\text{combined}}
+    p
+    q_{\text{combined}}^*
+$$
+
+Do you recognize this mathematical formula?
+
+It is exactly our original quaternion rotation formula!
+
+This means that instead of performing 2 separate quaternion rotations, we can first multiply both of our rotation quaternions together to construct a single rotation quaternion.
+
+Therefore:
+
+$$
+    \boxed{
+        q_{\text{combined}}=q_2q_1
+    }
+$$
+
+And:
+
+$$
+    \boxed{
+        p'
+        =
+        q_{\text{combined}}
+        p
+        q_{\text{combined}}^*
+    }
+$$
+
+Both approaches produce exactly the same rotated 3D vector.
+
+We can visualize this mathematical relationship like this:
+
+    Performing rotations separately:
+
+         v ──────q₁──────► v₁ ──────q₂──────► v₂
+
+
+    Performing the combined rotation:
+
+         v ────────────q₂q₁─────────────────► v₂
+
+Instead of applying both rotation quaternions separately, we can construct a single rotation quaternion that contains the combined effect of both rotations.
+
+
+#### 5.7.1.5. Is Our Combined Rotation Quaternion Still a Unit Quaternion?
+
+Remember that both of our original rotation quaternions are unit quaternions:
+
+$$
+    |q_1|=1
+$$
+
+And:
+
+$$
+    |q_2|=1
+$$
+
+But does multiplying 2 unit quaternions together also produce a unit quaternion?
+
+Remember that the magnitude of a quaternion product is equal to the product of the magnitudes of its individual quaternions:
+
+$$
+    |q_1q_2|=|q_1||q_2|
+$$
+
+Our combined rotation quaternion is:
+
+$$
+    q_{\text{combined}}=q_2q_1
+$$
+
+Calculating its magnitude:
+
+$$
+    |q_{\text{combined}}|
+    =
+    |q_2q_1|
+$$
+
+Using our quaternion magnitude property:
+
+$$
+    |q_{\text{combined}}|
+    =
+    |q_2||q_1|
+$$
+
+Substituting our unit quaternion magnitudes:
+
+$$
+    |q_{\text{combined}}|=1\cdot1
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        |q_{\text{combined}}|=1
+    }
+$$
+
+Great!
+
+We have just mathematically proven that multiplying 2 unit quaternions together produces another unit quaternion.
+
+This means that we can continuously combine rotation quaternions without mathematically violating our unit quaternion condition.
+
+However, remember that in computer programming, floating-point calculations are not always perfectly accurate.
+
+After performing hundreds or thousands of quaternion multiplications, small numerical errors can accumulate, causing our quaternion magnitude to become slightly different from 1.
+
+For this reason, when updating our camera's orientation, it is a good idea to normalize the resulting quaternion:
+
+$$
+    q_{\text{normalized}}
+    =
+    \frac{q_{\text{combined}}}{|q_{\text{combined}}|}
+$$
+
+This allows us to correct accumulated floating-point errors and maintain a valid unit quaternion.
+
+
+#### 5.7.1.6. Does the Order of Rotation Matter?
+
+Throughout our previous mathematical derivation, we established that if we first apply rotation $q_1$ and then apply rotation $q_2$, our combined rotation quaternion is:
+
+$$
+    q_{\text{combined}}=q_2q_1
+$$
+
+But what happens if we reverse the order of our quaternion multiplication?
+
+$$
+    q'_{\text{combined}}=q_1q_2
+$$
+
+Would we obtain exactly the same rotation?
+
+In general, no.
+
+Remember from [Section 4.3.](#43-introducing-quaternions) that quaternion multiplication is not commutative.
+
+In general:
+
+$$
+    \boxed{
+        q_1q_2\neq q_2q_1
+    }
+$$
+
+This is not just some inconvenient mathematical property of quaternions.
+
+It actually reflects how rotations behave in our physical 3D space.
+
+Imagine rotating an object around the X axis and then around the Y axis.
+
+Now imagine performing the exact same rotations, but in the reverse order.
+
+Depending on the rotation axes and rotation angles, the object can end up with a completely different orientation.
+
+Let's mathematically demonstrate this using a relatively simple numerical example.
+
+
+#### 5.7.1.7. Numerical Example
+
+Let's take the following original 3D vector:
+
+$$
+    \vec{v}=(0,0,1)
+$$
+
+And let's define 2 rotations:
+
+- A positive $90^\circ$ rotation around the X axis.
+- A positive $90^\circ$ rotation around the Y axis.
+
+Our rotation axes are:
+
+$$
+    \vec{n}_x=(1,0,0)
+$$
+
+And:
+
+$$
+    \vec{n}_y=(0,1,0)
+$$
+
+Both of our rotation axes are already normalized.
+
+Our desired rotation angles are:
+
+$$
+    \theta_x=\theta_y=90^\circ
+$$
+
+Calculating our half-angles:
+
+$$
+    \frac{\theta_x}{2}
+    =
+    \frac{\theta_y}{2}
+    =
+    45^\circ
+$$
+
+We know that:
+
+$$
+    \cos45^\circ=\sin45^\circ=\frac{\sqrt{2}}{2}
+$$
+
+Let's construct our rotation quaternions.
+
+
+**1. Constructing the X-axis rotation quaternion**
+
+Using our rotation quaternion construction formula:
+
+$$
+    q_x
+    =
+    \left(
+        \cos45^\circ,
+        \vec{n}_x\sin45^\circ
+    \right)
+$$
+
+Substituting our calculated values:
+
+$$
+    q_x
+    =
+    \left(
+        \frac{\sqrt{2}}{2},
+        (1,0,0)\frac{\sqrt{2}}{2}
+    \right)
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        q_x
+        =
+        \left(
+            \frac{\sqrt{2}}{2},
+            \frac{\sqrt{2}}{2},
+            0,
+            0
+        \right)
+    }
+$$
+
+Or, using our imaginary unit notation:
+
+$$
+    q_x
+    =
+    \frac{\sqrt{2}}{2}
+    +
+    \frac{\sqrt{2}}{2}i
+$$
+
+
+**2. Constructing the Y-axis rotation quaternion**
+
+Analogously:
+
+$$
+    q_y
+    =
+    \left(
+        \cos45^\circ,
+        \vec{n}_y\sin45^\circ
+    \right)
+$$
+
+Substituting our calculated values:
+
+$$
+    q_y
+    =
+    \left(
+        \frac{\sqrt{2}}{2},
+        (0,1,0)\frac{\sqrt{2}}{2}
+    \right)
+$$
+
+Which gives us:
+
+$$
+    \boxed{
+        q_y
+        =
+        \left(
+            \frac{\sqrt{2}}{2},
+            0,
+            \frac{\sqrt{2}}{2},
+            0
+        \right)
+    }
+$$
+
+Or:
+
+$$
+    q_y
+    =
+    \frac{\sqrt{2}}{2}
+    +
+    \frac{\sqrt{2}}{2}j
+$$
+
+
+**3. Combining our rotations: X axis followed by Y axis**
+
+Let's first rotate our original vector around the X axis and then around the Y axis.
+
+Remember that the quaternion representing the rotation performed first is placed on the right side of our quaternion product.
+
+Therefore:
+
+$$
+    q_{X\rightarrow Y}=q_yq_x
+$$
+
+Substituting our rotation quaternions:
+
+$$
+    q_{X\rightarrow Y}
+    =
+    \left(
+        \frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}j
+    \right)
+    \left(
+        \frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}i
+    \right)
+$$
+
+Expanding our multiplication:
+
+$$
+    q_{X\rightarrow Y}
+    =
+    \frac{1}{2}
+    +
+    \frac{1}{2}i
+    +
+    \frac{1}{2}j
+    +
+    \frac{1}{2}ji
+$$
+
+Remember that:
+
+$$
+    ji=-k
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        q_{X\rightarrow Y}
+        =
+        \frac{1}{2}
+        +
+        \frac{1}{2}i
+        +
+        \frac{1}{2}j
+        -
+        \frac{1}{2}k
+    }
+$$
+
+Or:
+
+$$
+    \boxed{
+        q_{X\rightarrow Y}
+        =
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2},
+            -\frac{1}{2}
+        \right)
+    }
+$$
+
+
+**4. Combining our rotations: Y axis followed by X axis**
+
+Now let's perform our rotations in the reverse order.
+
+First, we rotate our original vector around the Y axis and then around the X axis.
+
+Therefore:
+
+$$
+    q_{Y\rightarrow X}=q_xq_y
+$$
+
+Substituting our rotation quaternions:
+
+$$
+    q_{Y\rightarrow X}
+    =
+    \left(
+        \frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}i
+    \right)
+    \left(
+        \frac{\sqrt{2}}{2}
+        +
+        \frac{\sqrt{2}}{2}j
+    \right)
+$$
+
+Expanding our multiplication:
+
+$$
+    q_{Y\rightarrow X}
+    =
+    \frac{1}{2}
+    +
+    \frac{1}{2}j
+    +
+    \frac{1}{2}i
+    +
+    \frac{1}{2}ij
+$$
+
+Remember that:
+
+$$
+    ij=k
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        q_{Y\rightarrow X}
+        =
+        \frac{1}{2}
+        +
+        \frac{1}{2}i
+        +
+        \frac{1}{2}j
+        +
+        \frac{1}{2}k
+    }
+$$
+
+Or:
+
+$$
+    \boxed{
+        q_{Y\rightarrow X}
+        =
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2}
+        \right)
+    }
+$$
+
+
+**5. Comparing our combined rotation quaternions**
+
+Let's place our 2 resulting quaternions next to each other:
+
+$$
+    q_{X\rightarrow Y}
+    =
+    \left(
+        \frac{1}{2},
+        \frac{1}{2},
+        \frac{1}{2},
+        -\frac{1}{2}
+    \right)
+$$
+
+And:
+
+$$
+    q_{Y\rightarrow X}
+    =
+    \left(
+        \frac{1}{2},
+        \frac{1}{2},
+        \frac{1}{2},
+        \frac{1}{2}
+    \right)
+$$
+
+Notice that their Z imaginary components have different signs.
+
+Therefore:
+
+$$
+    q_{X\rightarrow Y}\neq q_{Y\rightarrow X}
+$$
+
+But remember from [Section 5.6.](#56-equivalent-rotation-quaternions) that different unit quaternions can sometimes represent the same 3D rotation.
+
+So we also need to check whether these quaternions are negated counterparts of each other.
+
+Negating our first combined rotation quaternion:
+
+$$
+    -q_{X\rightarrow Y}
+    =
+    \left(
+        -\frac{1}{2},
+        -\frac{1}{2},
+        -\frac{1}{2},
+        \frac{1}{2}
+    \right)
+$$
+
+Clearly:
+
+$$
+    -q_{X\rightarrow Y}\neq q_{Y\rightarrow X}
+$$
+
+Therefore, these are not equivalent rotation quaternions.
+
+They represent 2 genuinely different physical 3D rotations.
+
+
+**6. Rotating our original vector**
+
+Remember our original vector:
+
+$$
+    \vec{v}=(0,0,1)
+$$
+
+Its pure quaternion representation is:
+
+$$
+    p=k
+$$
+
+Let's first rotate it using our first combined rotation quaternion:
+
+$$
+    p'_{X\rightarrow Y}
+    =
+    q_{X\rightarrow Y}
+    p
+    q_{X\rightarrow Y}^*
+$$
+
+Substituting our imaginary unit notation:
+
+$$
+    p'_{X\rightarrow Y}
+    =
+    \frac{1}{2}(1+i+j-k)
+    k
+    \frac{1}{2}(1-i-j+k)
+$$
+
+Moving our real scalar values outside of our quaternion multiplication:
+
+$$
+    p'_{X\rightarrow Y}
+    =
+    \frac{1}{4}
+    (1+i+j-k)k(1-i-j+k)
+$$
+
+Performing our first quaternion multiplication:
+
+$$
+    (1+i+j-k)k
+    =
+    k+ik+jk-k^2
+$$
+
+Remember that:
+
+$$
+    ik=-j
+$$
+
+$$
+    jk=i
+$$
+
+$$
+    k^2=-1
+$$
+
+Therefore:
+
+$$
+    (1+i+j-k)k
+    =
+    1+i-j+k
+$$
+
+Substituting our result:
+
+$$
+    p'_{X\rightarrow Y}
+    =
+    \frac{1}{4}
+    (1+i-j+k)(1-i-j+k)
+$$
+
+Expanding our remaining quaternion multiplication:
+
+$$
+    p'_{X\rightarrow Y}
+    =
+    \frac{1}{4}
+    \left(
+        (1-i-j+k)
+        +
+        (1+i-j-k)
+        +
+        (-1-i-j-k)
+        +
+        (-1+i-j+k)
+    \right)
+$$
+
+Combining all of our components:
+
+$$
+    p'_{X\rightarrow Y}
+    =
+    \frac{1}{4}(-4j)
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        p'_{X\rightarrow Y}=-j
+    }
+$$
+
+Which gives us the following rotated 3D vector:
+
+$$
+    \boxed{
+        \vec{v}'_{X\rightarrow Y}=(0,-1,0)
+    }
+$$
+
+Now let's rotate our original vector using our second combined rotation quaternion:
+
+$$
+    p'_{Y\rightarrow X}
+    =
+    q_{Y\rightarrow X}
+    p
+    q_{Y\rightarrow X}^*
+$$
+
+Substituting our quaternions:
+
+$$
+    p'_{Y\rightarrow X}
+    =
+    \frac{1}{4}
+    (1+i+j+k)k(1-i-j-k)
+$$
+
+Performing our first quaternion multiplication:
+
+$$
+    (1+i+j+k)k
+    =
+    k+ik+jk+k^2
+$$
+
+Substituting our imaginary unit multiplication rules:
+
+$$
+    (1+i+j+k)k
+    =
+    -1+i-j+k
+$$
+
+Therefore:
+
+$$
+    p'_{Y\rightarrow X}
+    =
+    \frac{1}{4}
+    (-1+i-j+k)(1-i-j-k)
+$$
+
+Expanding our remaining quaternion multiplication:
+
+$$
+    p'_{Y\rightarrow X}
+    =
+    \frac{1}{4}
+    \left(
+        (-1+i+j+k)
+        +
+        (1+i+j-k)
+        +
+        (-1+i-j-k)
+        +
+        (1+i-j+k)
+    \right)
+$$
+
+Combining all of our components:
+
+$$
+    p'_{Y\rightarrow X}
+    =
+    \frac{1}{4}(4i)
+$$
+
+Therefore:
+
+$$
+    \boxed{
+        p'_{Y\rightarrow X}=i
+    }
+$$
+
+Which gives us the following rotated 3D vector:
+
+$$
+    \boxed{
+        \vec{v}'_{Y\rightarrow X}=(1,0,0)
+    }
+$$
+
+
+**7. Comparing our resulting vectors**
+
+Let's summarize both of our rotations:
+
+| Rotation order | Combined quaternion | Resulting 3D vector |
+|---|---|---|
+| X axis, then Y axis | $q_yq_x$ | $(0,-1,0)$ |
+| Y axis, then X axis | $q_xq_y$ | $(1,0,0)$ |
+
+We can also visualize how both rotation sequences affect our original 3D vector.
+
+First rotation sequence:
+
+    Positive Z axis
+          |
+          | Rotate 90° around X
+          v
+    Negative Y axis
+          |
+          | Rotate 90° around Y
+          v
+    Negative Y axis
+
+Notice that our second rotation does not change our already rotated vector, because our vector is now parallel to our second rotation axis.
+
+Second rotation sequence:
+
+    Positive Z axis
+          |
+          | Rotate 90° around Y
+          v
+    Positive X axis
+          |
+          | Rotate 90° around X
+          v
+    Positive X axis
+
+Similarly, our second rotation does not change our already rotated vector, because our vector is now parallel to our second rotation axis.
+
+However, our final vectors are completely different.
+
+Therefore:
+
+$$
+    \boxed{
+        \vec{v}'_{X\rightarrow Y}
+        \neq
+        \vec{v}'_{Y\rightarrow X}
+    }
+$$
+
+This is a practical demonstration of why the order of quaternion multiplication matters when combining 3D rotations.
+
+
+#### 5.7.1.8. Combining More Than 2 Rotations
+
+Now that we understand how to combine 2 quaternion rotations, let's imagine that we want to combine 3 rotations.
+
+We first apply rotation $q_1$:
+
+$$
+    p_1=q_1pq_1^*
+$$
+
+Then rotation $q_2$:
+
+$$
+    p_2=q_2p_1q_2^*
+$$
+
+And finally rotation $q_3$:
+
+$$
+    p_3=q_3p_2q_3^*
+$$
+
+Substituting our previous rotation results:
+
+$$
+    p_3
+    =
+    q_3
+    \left(
+        q_2
+        (q_1pq_1^*)
+        q_2^*
+    \right)
+    q_3^*
+$$
+
+Rearranging our quaternion multiplication parentheses:
+
+$$
+    p_3
+    =
+    (q_3q_2q_1)
+    p
+    (q_1^*q_2^*q_3^*)
+$$
+
+Using our quaternion conjugation property:
+
+$$
+    (q_3q_2q_1)^*
+    =
+    q_1^*q_2^*q_3^*
+$$
+
+Therefore:
+
+$$
+    p_3
+    =
+    (q_3q_2q_1)
+    p
+    (q_3q_2q_1)^*
+$$
+
+Introducing our combined rotation quaternion:
+
+$$
+    \boxed{
+        q_{\text{combined}}=q_3q_2q_1
+    }
+$$
+
+We get:
+
+$$
+    p_3
+    =
+    q_{\text{combined}}
+    p
+    q_{\text{combined}}^*
+$$
+
+Analogously, if we want to combine an arbitrary number of sequential rotations:
+
+$$
+    q_1,q_2,q_3,\ldots,q_m
+$$
+
+Our combined rotation quaternion becomes:
+
+$$
+    \boxed{
+        q_{\text{combined}}
+        =
+        q_m\cdots q_3q_2q_1
+    }
+$$
+
+Notice that, when all rotation axes are expressed in the same fixed coordinate system, the first rotation that we want to apply is placed furthest to the right, while the last rotation that we want to apply is placed furthest to the left.
+
+
+#### 5.7.1.9. Summary
+
+Throughout this section, we learned how to combine multiple rotations into a single rotation quaternion.
+
+We mathematically proved that:
+
+$$
+    \boxed{
+        (q_1q_2)^*=q_2^*q_1^*
+    }
+$$
+
+And that if we first perform rotation $q_1$ and then rotation $q_2$, our combined rotation quaternion is:
+
+$$
+    \boxed{
+        q_{\text{combined}}=q_2q_1
+    }
+$$
+
+We also learned that:
+
+- Quaternion multiplication is associative.
+- Quaternion multiplication is not commutative.
+- Multiplying unit quaternions together mathematically produces another unit quaternion.
+- Quaternion normalization can be used to correct accumulated floating-point errors.
+- The order in which we combine rotations affects the resulting physical 3D orientation.
+
+But there is still one very important question that we need to answer before we can start implementing our quaternion-based camera.
+
+Let's imagine that our camera already has some orientation represented by:
+
+$$
+    q_{\text{camera}}
+$$
+
+And we construct a new rotation quaternion representing a change in our camera orientation:
+
+$$
+    q_{\text{rotation}}
+$$
+
+Should we update our camera orientation using:
+
+$$
+    q'_{\text{camera}}
+    =
+    q_{\text{rotation}}q_{\text{camera}}
+$$
+
+Or should we use:
+
+$$
+    q'_{\text{camera}}
+    =
+    q_{\text{camera}}q_{\text{rotation}}
+$$
+
+As we have just learned, these 2 mathematical operations are not generally equivalent.
+
+So which one should we use?
+
+The answer depends on whether we want to rotate our camera around an axis belonging to our world space or around an axis belonging to our camera's local space.
+
+And this is exactly what we are going to discuss in the next section.
+
+
 
 
 
