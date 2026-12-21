@@ -11325,6 +11325,542 @@ The answer depends on whether we want to rotate our camera around an axis belong
 And this is exactly what we are going to discuss in the next section.
 
 
+## 5.8. World Space vs. Local Space Rotations
+
+In the previous lesson, we already learned the differences between world space and local space coordinate systems, so I will not be explaining these concepts again.
+
+However, there is one important thing that we need to understand when working with quaternion rotations.
+
+Whenever we construct a rotation quaternion:
+
+$$
+    q=
+    \left(
+        \cos\frac{\theta}{2},
+        \vec{n}\sin\frac{\theta}{2}
+    \right)
+$$
+
+We need to know whether our rotation axis $\vec{n}$ is expressed in world space or local space.
+
+Remember that:
+
+- World space axes remain fixed regardless of an object's orientation.
+- Local space axes rotate together with the object.
+
+This distinction determines the order in which we need to multiply our rotation quaternions when updating an object's orientation.
+
+
+### 5.8.1. Representing Object Orientation Using a Quaternion
+
+Let's imagine that we have an object whose current orientation is represented by a unit quaternion:
+
+$$
+    q
+$$
+
+Throughout this lesson, our orientation quaternion will represent a rotation from our object's local coordinate system into our world coordinate system.
+
+Therefore, if we have an arbitrary direction vector expressed in local space:
+
+$$
+    p_{\text{local}}=(0,\vec{v}_{\text{local}})
+$$
+
+We can calculate its world space representation using:
+
+$$
+    \boxed{
+        p_{\text{world}}=qp_{\text{local}}q^*
+    }
+$$
+
+Analogously, using the inverse of our orientation quaternion, we can transform a world space direction back into local space:
+
+$$
+    \boxed{
+        p_{\text{local}}=q^*p_{\text{world}}q
+    }
+$$
+
+This also means that we can calculate the world space directions of our object's local X, Y and Z axes by rotating their corresponding local basis vectors using our object's orientation quaternion.
+
+In the case of our camera, this will allow us to calculate its right, up and forward directions.
+
+
+### 5.8.2. Performing a Rotation in World Space
+
+Let's imagine that our object already has an orientation represented by:
+
+$$
+    q
+$$
+
+And we want to perform an additional rotation around an axis defined in world space, represented by the following rotation quaternion:
+
+$$
+    q_{\text{world}}
+$$
+
+First, let's transform an arbitrary local direction into world space using our object's existing orientation:
+
+$$
+    p_{\text{world}}=qp_{\text{local}}q^*
+$$
+
+Since our additional rotation is defined in world space, we need to apply it to our already transformed direction:
+
+$$
+    p'_{\text{world}}
+    =
+    q_{\text{world}}
+    p_{\text{world}}
+    q_{\text{world}}^*
+$$
+
+Substituting our previously calculated world space pure quaternion:
+
+$$
+    p'_{\text{world}}
+    =
+    q_{\text{world}}
+    (qp_{\text{local}}q^*)
+    q_{\text{world}}^*
+$$
+
+Using the associativity property of quaternion multiplication:
+
+$$
+    p'_{\text{world}}
+    =
+    (q_{\text{world}}q)
+    p_{\text{local}}
+    (q^*q_{\text{world}}^*)
+$$
+
+Remember from our previous section that the conjugate of a quaternion product reverses the order of its operands:
+
+$$
+    (q_{\text{world}}q)^*
+    =
+    q^*q_{\text{world}}^*
+$$
+
+Therefore:
+
+$$
+    p'_{\text{world}}
+    =
+    (q_{\text{world}}q)
+    p_{\text{local}}
+    (q_{\text{world}}q)^*
+$$
+
+Which means that our object's new orientation quaternion is:
+
+$$
+    \boxed{
+        q'=q_{\text{world}}q
+    }
+$$
+
+In other words, when performing a rotation around an axis defined in world space, we multiply our current orientation quaternion by our additional rotation quaternion from the left side.
+
+This operation is called **pre-multiplication**.
+
+
+### 5.8.3. Performing a Rotation in Local Space
+
+Now let's imagine that instead of performing a rotation around a world space axis, we want to rotate our object around one of its local axes.
+
+Our additional rotation is represented by:
+
+$$
+    q_{\text{local}}
+$$
+
+Since our additional rotation is defined in local space, we first apply it to our local direction:
+
+$$
+    p'_{\text{local}}
+    =
+    q_{\text{local}}
+    p_{\text{local}}
+    q_{\text{local}}^*
+$$
+
+Then we transform our rotated local direction into world space using our object's existing orientation:
+
+$$
+    p'_{\text{world}}
+    =
+    qp'_{\text{local}}q^*
+$$
+
+Substituting our previously calculated local rotation:
+
+$$
+    p'_{\text{world}}
+    =
+    q
+    (q_{\text{local}}p_{\text{local}}q_{\text{local}}^*)
+    q^*
+$$
+
+Using the associativity property of quaternion multiplication:
+
+$$
+    p'_{\text{world}}
+    =
+    (qq_{\text{local}})
+    p_{\text{local}}
+    (q_{\text{local}}^*q^*)
+$$
+
+And since:
+
+$$
+    (qq_{\text{local}})^*
+    =
+    q_{\text{local}}^*q^*
+$$
+
+We get:
+
+$$
+    p'_{\text{world}}
+    =
+    (qq_{\text{local}})
+    p_{\text{local}}
+    (qq_{\text{local}})^*
+$$
+
+Which means that our object's new orientation quaternion is:
+
+$$
+    \boxed{
+        q'=qq_{\text{local}}
+    }
+$$
+
+In other words, when performing a rotation around an axis defined in local space, we multiply our current orientation quaternion by our additional rotation quaternion from the right side.
+
+This operation is called **post-multiplication**.
+
+
+### 5.8.4. Comparing World Space and Local Space Rotations
+
+Let's compare both of our mathematically derived orientation update formulas:
+
+| Rotation space | Multiplication type | Orientation update |
+|---|---|---|
+| World space | Pre-multiplication | $q'=q_{\text{world}}q$ |
+| Local space | Post-multiplication | $q'=qq_{\text{local}}$ |
+
+We can visualize the difference between these 2 mathematical operations like this:
+
+    WORLD SPACE ROTATION
+
+    Local vector ──► Existing orientation ──► Additional rotation
+
+
+    LOCAL SPACE ROTATION
+
+    Local vector ──► Additional rotation ──► Existing orientation
+
+Remember that quaternion multiplication is not commutative.
+
+Therefore, even if we use exactly the same numerical components for our additional rotation quaternion, changing the order of multiplication can produce a completely different resulting orientation.
+
+
+#### 5.8.4.1. Numerical Example
+
+Let's imagine that our object's current orientation represents a positive $90^\circ$ rotation around the Z axis:
+
+$$
+    q=
+    \left(
+        \frac{\sqrt{2}}{2},
+        0,
+        0,
+        \frac{\sqrt{2}}{2}
+    \right)
+$$
+
+After performing this rotation, our object's local X axis points along the positive world Y axis, while its local Y axis points along the negative world X axis.
+
+                       +Y world
+                       +X local
+                           ^
+                           |
+                           |
+    +Y local <-------------O---------------> +X world
+
+Now let's construct another rotation quaternion representing a positive $90^\circ$ rotation around the X axis:
+
+$$
+    q_x=
+    \left(
+        \frac{\sqrt{2}}{2},
+        \frac{\sqrt{2}}{2},
+        0,
+        0
+    \right)
+$$
+
+If we interpret our additional rotation as a world space rotation:
+
+$$
+    q'_{\text{world}}=q_xq
+$$
+
+Using quaternion multiplication, we get:
+
+$$
+    \boxed{
+        q'_{\text{world}}
+        =
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            -\frac{1}{2},
+            \frac{1}{2}
+        \right)
+    }
+$$
+
+However, if we interpret our additional rotation as a local space rotation:
+
+$$
+    q'_{\text{local}}=qq_x
+$$
+
+We get:
+
+$$
+    \boxed{
+        q'_{\text{local}}
+        =
+        \left(
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2},
+            \frac{1}{2}
+        \right)
+    }
+$$
+
+Rotating our object's local basis vectors using both of these resulting orientation quaternions gives us the following world space directions:
+
+| Local axis | Existing orientation | After world X rotation | After local X rotation |
+|---|---|---|---|
+| X axis | $(0,1,0)$ | $(0,0,1)$ | $(0,1,0)$ |
+| Y axis | $(-1,0,0)$ | $(-1,0,0)$ | $(0,0,1)$ |
+| Z axis | $(0,0,1)$ | $(0,-1,0)$ | $(1,0,0)$ |
+
+Notice that when we rotate our object around its local X axis, the world space direction of that particular local axis remains unchanged.
+
+However, when we rotate our object around the world X axis, its local X axis changes its direction.
+
+Even though we used exactly the same additional rotation quaternion, we obtained 2 different physical 3D orientations.
+
+
+### 5.8.5. Converting Rotation Quaternions Between Coordinate Systems
+
+Let's imagine that our desired rotation is defined in local space, but we want to apply it using our world space orientation update formula.
+
+We know that applying a local space rotation gives us:
+
+$$
+    q'=qq_{\text{local}}
+$$
+
+And applying an equivalent world space rotation should give us the same resulting orientation:
+
+$$
+    q'=q_{\text{world}}q
+$$
+
+Therefore:
+
+$$
+    q_{\text{world}}q=qq_{\text{local}}
+$$
+
+Let's multiply both sides of our equation by $q^*$ from the right side:
+
+$$
+    q_{\text{world}}qq^*
+    =
+    qq_{\text{local}}q^*
+$$
+
+Since our orientation quaternion is a unit quaternion:
+
+$$
+    qq^*=1
+$$
+
+We get:
+
+$$
+    \boxed{
+        q_{\text{world}}
+        =
+        qq_{\text{local}}q^*
+    }
+$$
+
+Notice that this mathematical operation has exactly the same form as our quaternion sandwich product.
+
+However, instead of rotating a pure quaternion representing an ordinary 3D vector, we are transforming a rotation quaternion.
+
+This operation changes the direction of our rotation axis from local space into world space while preserving our rotation angle.
+
+Analogously, we can perform the opposite conversion:
+
+$$
+    \boxed{
+        q_{\text{local}}
+        =
+        q^*q_{\text{world}}q
+    }
+$$
+
+This means that we can represent the same additional rotation in either coordinate system, as long as we correctly transform its rotation axis.
+
+
+### 5.8.6. Local Space Rotations in Our Camera
+
+Remember from [Section 2.](#2-yaw-pitch-roll) that we want to control our camera's yaw, pitch and roll.
+
+In our camera, these rotations will be performed around the camera's own local axes:
+
+| Rotation | Local rotation axis |
+|---|---|
+| Yaw | Camera's up axis |
+| Pitch | Camera's right axis |
+| Roll | Camera's forward axis |
+
+This means that whenever our camera rotates, its subsequent rotation axes should follow its newly updated orientation.
+
+For example, after performing a roll rotation, our camera's up axis might no longer point along the world Y axis.
+
+Performing yaw around the world Y axis would therefore produce a different result than performing yaw around our camera's local up axis.
+
+Since our camera orientation will be represented by a quaternion:
+
+$$
+    q_{\text{camera}}
+$$
+
+We can simply construct our additional rotation quaternions using constant local rotation axes.
+
+For yaw:
+
+$$
+    q_{\text{yaw}}
+    =
+    \left(
+        \cos\frac{\theta_{\text{yaw}}}{2},
+        \vec{u}_{\text{local}}\sin\frac{\theta_{\text{yaw}}}{2}
+    \right)
+$$
+
+For pitch:
+
+$$
+    q_{\text{pitch}}
+    =
+    \left(
+        \cos\frac{\theta_{\text{pitch}}}{2},
+        \vec{r}_{\text{local}}\sin\frac{\theta_{\text{pitch}}}{2}
+    \right)
+$$
+
+And for roll:
+
+$$
+    q_{\text{roll}}
+    =
+    \left(
+        \cos\frac{\theta_{\text{roll}}}{2},
+        \vec{f}_{\text{local}}\sin\frac{\theta_{\text{roll}}}{2}
+    \right)
+$$
+
+Since all of these rotation axes are defined in local space, we update our camera's orientation using post-multiplication.
+
+For example, if we first perform a local yaw rotation, followed by a local pitch rotation:
+
+$$
+    q_1=q_{\text{camera}}q_{\text{yaw}}
+$$
+
+$$
+    q_2=q_1q_{\text{pitch}}
+$$
+
+Combining both orientation updates:
+
+$$
+    \boxed{
+        q'_{\text{camera}}
+        =
+        q_{\text{camera}}q_{\text{yaw}}q_{\text{pitch}}
+    }
+$$
+
+Notice that we do not need to manually recalculate our rotation axes in world space before performing each rotation.
+
+The order of quaternion multiplication takes care of interpreting these rotation axes relative to our camera's current orientation.
+
+Also, remember to normalize our resulting orientation quaternion to correct accumulated floating-point errors:
+
+$$
+    q_{\text{camera}}
+    =
+    \frac{q'_{\text{camera}}}{|q'_{\text{camera}}|}
+$$
+
+
+### 5.8.7. Summary
+
+Throughout this section, we learned how to perform quaternion rotations in both world and local space.
+
+For world space rotations:
+
+$$
+    \boxed{
+        q'=q_{\text{world}}q
+    }
+$$
+
+For local space rotations:
+
+$$
+    \boxed{
+        q'=qq_{\text{local}}
+    }
+$$
+
+We also learned how to convert rotation quaternions between both coordinate systems:
+
+$$
+    q_{\text{world}}=qq_{\text{local}}q^*
+$$
+
+$$
+    q_{\text{local}}=q^*q_{\text{world}}q
+$$
+
+The most important thing to remember from this section is that the order of quaternion multiplication determines whether an additional rotation is performed relative to our world coordinate system or our object's local coordinate system, assuming that our orientation quaternion transforms local directions into world space.
+
+At this point, we have all of the mathematical knowledge needed to implement our interactive quaternion-based orbit camera.
+
+So let's finally see how all of these mathematical concepts are applied in our actual C++ application.
+
+
 
 
 
